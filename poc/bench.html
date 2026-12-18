@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>POC Harness</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 16px; }
+  #status { font-weight: 600; margin-bottom: 12px; }
+  table { border-collapse: collapse; font-size: 13px; }
+  td, th { border: 1px solid #ccc; padding: 4px 8px; }
+</style>
+</head>
+<body>
+<div id="status">loading…</div>
+<script src="./vendor/imagetracer/imagetracer_v1.2.6.js"></script>
+<script type="module">
+import { createVTracer } from './vendor/vtracer/index.js';
+import { potrace, init as potraceInit } from './vendor/potrace/index.js';
+
+const statusEl = document.getElementById('status');
+const setStatus = (s) => { statusEl.textContent = s; };
+
+async function saveResult(path, text) {
+  const res = await fetch('/save?path=' + encodeURIComponent(path), { method: 'POST', body: text });
+  if (!res.ok) throw new Error('save failed: ' + path);
+}
+
+function binarize(imageData, threshold) {
+  const { data, width, height } = imageData;
+  const out = new Uint8ClampedArray(data.length);
+  for (let i = 0; i < data.length; i += 4) {
+    const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    const v = lum < threshold ? 0 : 255;
+    out[i] = v; out[i + 1] = v; out[i + 2] = v; out[i + 3] = 255;
+  }
+  return new ImageData(out, width, height);
+}
+
+async function decodeToImageData(blob) {
+  let bmp;
+  if (typeof createImageBitmap === 'function') {
+    bmp = await createImageBitmap(blob);
+  } else {
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = () => reject(new Error('image decode failed'));
+        img.src = url;
+      });
+      bmp = img;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  const w = bmp.width, h = bmp.height;
+  const canvas = typeof OffscreenCanvas === 'function'
+    ? new OffscreenCanvas(w, h)
+    : Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(bmp, 0, 0);
+  const imageData = ctx.getImageData(0, 0, w, h);
+  bmp.close?.();
+  return imageData;
+}
+
+function countPaths(svg) { return (svg.match(/<path\b/g) || []).length; }
+function byteLen(svg) { return new TextEncoder().encode(svg).length; }
+
+// Rasterize original and SVG at same size, return pixel diff metrics
+async function rasterizeImageData(imageData, maxSide = 480) {
+  const scale = Math.min(1, maxSide / Math.max(imageData.width, imageData.height));
+  const w = Math.max(1, Math.round(imageData.width * scale));
+  const h = Math.max(1, Math.round(imageData.height * scale));
+  const src = new OffscreenCanvas(imageData.width, imageData.height);
+  src.getContext('2d').putImageData(imageData, 0, 0);
+  const dst = new OffscreenCanvas(w, h);
+  const ctx = dst.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(src, 0, 0, w, h);
+  return { data: ctx.getImageData(0, 0, w, h).data, w, h };
+}
+
+async function rasterizeSvg(svg, w, h) {
+  const blob = new Blob([svg], { type: 'image/svg+xml' });
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image();
+    img.decoding = 'sync';
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error('SVG render failed'));
+      img.src = url;
+    });
+    const dst = new OffscreenCanvas(w, h);
+    const ctx = dst.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    return ctx.getImageData(0, 0, w, h).data;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function diffMetrics(a, b) {
+  let sum = 0, bad = 0, n = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    const dr = Math.abs(a[i] - b[i]);
+    const dg = Math.abs(a[i + 1] - b[i + 1]);
+    const db = Math.abs(a[i + 2] - b[i + 2]);
+    sum += (dr + dg + db) / 3;
+    if (Math.max(dr, dg, db) > 48) bad++;
+    n++;
+  }
+  return { mae: +(sum / n).toFixed(2), badRatio: +(bad / n).toFixed(4) };
+}
+
+// ---------- T01 benchmark ----------
+const BW_SAMPLES = ['lineart_1000.png', 'seal_800.png', 'signature_900x600.png', 'scan_1000x1300.png'];
+const COLOR_SAMPLES = ['logo_1000.png', 'illustration_1200x900.png'];
+
+const potraceOpts = {
+  turdsize: 2, turnpolicy: 4, alphamax: 1, opticurve: 1, opttolerance: 0.2,
+  pathonly: false, extractcolors: false,
+};
+const vtracerBwOpts = {
+  preset: 'bw', binaryThreshold: 128, optimize: 2, pathPrecision: 3,
+  filterSpeckle: 4, cornerThreshold: 60, lengthThreshold: 4, spliceThreshold: 45,
+};
+const vtracerColorOpts = {
+  preset: 'poster', maxColors: 16, optimize: 2, pathPrecision: 3,
+  filterSpeckle: 4, colorPrecision: 6, layerDifference: 16,
+  cornerThreshold: 60, lengthThreshold: 4, spliceThreshold: 45,
+};
+const imageTracerBwOpts = {
+  colorsampling: 0, numberofcolors: 2, colorquantcycles: 1,
+  ltres: 1, qtres: 1, pathomit: 8, roundcoords: 2, viewbox: true, desc: false,
+};
+const imageTracerColorOpts = {
+  colorsampling: 2, numberofcolors: 16, colorquantcycles: 3,
+  ltres: 0.5, qtres: 0.5, pathomit: 8, roundcoords: 2, viewbox: true, desc: false,
+};
+
+window.runT01 = async function runT01() {
+  const results = [];
+  setStatus('init potrace…');
+  await potraceInit();
+  setStatus('init vtracer…');
+  const vtracer = createVTracer();
+  // warm-up
+  const warm = new Uint8ClampedArray(16 * 16 * 4).fill(255);
+  await potrace(new ImageData(new Uint8ClampedArray(32 * 32 * 4).fill(255), 32, 32), potraceOpts);
+  ImageTracer.imagedataToSVG(new ImageData(new Uint8ClampedArray(32 * 32 * 4).fill(255), 32, 32), imageTracerBwOpts);
+  await vtracer.convertPixels(warm, 16, 16, vtracerBwOpts);
+
+  async function runOne(engine, sample, kind) {
+    setStatus(`${engine} / ${sample}`);
+    const blob = await (await fetch('./samples/' + sample)).blob();
+    const imageData = await decodeToImageData(blob);
+    const { width, height } = imageData;
+    let svg, ms;
+    try {
+      if (engine === 'potrace') {
+        const bin = binarize(imageData, 128);
+        const t0 = performance.now();
+        svg = await potrace(bin, potraceOpts);
+        ms = performance.now() - t0;
+      } else if (engine === 'vtracer-bw') {
+        const t0 = performance.now();
+        svg = await vtracer.convertPixels(imageData.data, width, height, vtracerBwOpts);
+        ms = performance.now() - t0;
+      } else if (engine === 'vtracer-color') {
+        const t0 = performance.now();
+        svg = await vtracer.convertPixels(imageData.data, width, height, vtracerColorOpts);
+        ms = performance.now() - t0;
+      } else if (engine === 'imagetracer-bw') {
+        const bin = binarize(imageData, 128);
+        const t0 = performance.now();
+        svg = ImageTracer.imagedataToSVG(bin, imageTracerBwOpts);
+        ms = performance.now() - t0;
+      } else if (engine === 'imagetracer-color') {
+        const t0 = performance.now();
+        svg = ImageTracer.imagedataToSVG(imageData, imageTracerColorOpts);
+        ms = performance.now() - t0;
+      }
+      const ref = kind === 'bw' ? binarize(imageData, 128) : imageData;
+      const refRaster = await rasterizeImageData(ref, 480);
+      const svgRaster = await rasterizeSvg(svg, refRaster.w, refRaster.h);
+      const diff = diffMetrics(refRaster.data, svgRaster);
+      const r = {
+        engine, sample, kind, width, height,
+        ms: +ms.toFixed(1),
+        svgBytes: byteLen(svg),
+        paths: countPaths(svg),
+        hasImage: /<image\b/.test(svg),
+        mae: diff.mae,
+        badRatio: diff.badRatio,
+      };
+      results.push(r);
+      await saveResult(`results/svg/${engine}__${sample}.svg`, svg);
+    } catch (err) {
+      results.push({ engine, sample, kind, width, height, error: String(err && err.message || err) });
+    }
+  }
+
+  for (const sample of BW_SAMPLES) {
+    for (const engine of ['potrace', 'vtracer-bw', 'imagetracer-bw']) {
+      await runOne(engine, sample, 'bw');
+    }
+  }
+  for (const sample of COLOR_SAMPLES) {
+    for (const engine of ['vtracer-color', 'imagetracer-color']) {
+      await runOne(engine, sample, 'color');
+    }
+  }
+
+  vtracer.terminate();
+  setStatus('done');
+  return results;
+};
+
+window.runDecodeTest = async function runDecodeTest() {
+  const out = {};
+  const blob = await (await fetch('./samples/big_4000x3000.jpg')).blob();
+  let t0 = performance.now();
+  const full = await createImageBitmap(blob);
+  out.fullDecodeMs = +(performance.now() - t0).toFixed(1);
+  out.fullDims = [full.width, full.height];
+  full.close?.();
+
+  t0 = performance.now();
+  const resized = await createImageBitmap(blob, { resizeWidth: 1500, resizeHeight: 1125, resizeQuality: 'high' });
+  out.resizedDecodeMs = +(performance.now() - t0).toFixed(1);
+  out.resizedDims = [resized.width, resized.height];
+  const canvas = new OffscreenCanvas(resized.width, resized.height);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(resized, 0, 0);
+  resized.close?.();
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  out.pixelReadMs = 1;
+
+  const vtracer = createVTracer();
+  const bw = { preset: 'bw', binaryThreshold: 128, optimize: 2, pathPrecision: 3, filterSpeckle: 4 };
+  await vtracer.convertPixels(new Uint8ClampedArray(16 * 16 * 4).fill(255), 16, 16, bw);
+  t0 = performance.now();
+  const svgBw = await vtracer.convertPixels(imageData.data, imageData.width, imageData.height, bw);
+  out.vtracerBwMs = +(performance.now() - t0).toFixed(1);
+  out.vtracerBwBytes = byteLen(svgBw);
+  await saveResult('results/svg/vtracer-bw__big_1500.png.svg', svgBw);
+
+  t0 = performance.now();
+  const svgColor = await vtracer.convertPixels(imageData.data, imageData.width, imageData.height, vtracerColorOpts);
+  out.vtracerColorMs = +(performance.now() - t0).toFixed(1);
+  out.vtracerColorBytes = byteLen(svgColor);
+  await saveResult('results/svg/vtracer-color__big_1500.png.svg', svgColor);
+
+  t0 = performance.now();
+  const bin = binarize(imageData, 128);
+  const svgPotrace = await potrace(bin, potraceOpts);
+  out.potraceBwMs = +(performance.now() - t0).toFixed(1);
+  out.potraceBwBytes = byteLen(svgPotrace);
+  await saveResult('results/svg/potrace__big_1500.png.svg', svgPotrace);
+
+  vtracer.terminate();
+  return out;
+};
+
+// ---------- T05 SVGO probe ----------
+window.probeSvgo = async function () {
+  const inputs = [
+    ['logo', await (await fetch('./results/svg/vtracer-color__logo_1000.png.svg')).text()],
+    ['lineart', await (await fetch('./results/svg/potrace__lineart_1000.png.svg')).text()],
+  ];
+  const worker = new Worker('./svgo-worker.js', { type: 'module' });
+  const payload = await new Promise((resolve, reject) => {
+    worker.onerror = (e) => reject(new Error('svgo worker failed: ' + (e.message || 'error')));
+    worker.onmessage = (ev) => resolve(ev.data);
+    worker.postMessage({ svgs: inputs.map((x) => x[1]) });
+  });
+  worker.terminate();
+  const out = { version: payload.version, items: [] };
+  for (let i = 0; i < inputs.length; i++) {
+    const r = payload.results[i];
+    if (r.error) { out.items.push({ name: inputs[i][0], error: r.error }); continue; }
+    const rasterA = await rasterizeSvg(inputs[i][1], 480, 480);
+    const rasterB = await rasterizeSvg(r.data, 480, 480);
+    const diff = diffMetrics(rasterA, rasterB);
+    out.items.push({
+      name: inputs[i][0],
+      beforeBytes: byteLen(inputs[i][1]),
+      afterBytes: r.bytes,
+      ms: r.ms,
+      mae: diff.mae,
+      badRatio: diff.badRatio,
+      hasScript: /<script\b/i.test(r.data),
+      hasImage: /<image\b/i.test(r.data),
+    });
+  }
+  return out;
+};
+
+// ---------- Cross-engine smoke (used for WebKit/Safari sanity check) ----------
+window.runEngineSmoke = async function () {
+  const out = {
+    env: {
+      OffscreenCanvas: typeof OffscreenCanvas,
+      createImageBitmap: typeof createImageBitmap,
+      clipboard: !!(navigator.clipboard && navigator.clipboard.writeText),
+      deviceMemory: navigator.deviceMemory ?? null,
+      supportedValuesOf: typeof Intl.supportedValuesOf,
+    },
+  };
+  try {
+    await potraceInit();
+    const blob = await (await fetch('./samples/lineart_1000.png')).blob();
+    const data = await decodeToImageData(blob);
+    const bin = binarize(data, 128);
+    const t0 = performance.now();
+    const svg = await potrace(bin, potraceOpts);
+    out.potrace = { ms: +(performance.now() - t0).toFixed(1), bytes: byteLen(svg) };
+  } catch (e) {
+    out.potrace = { error: String(e && e.message || e) };
+  }
+  const vt = createVTracer();
+  try {
+    const blob = await (await fetch('./samples/logo_1000.png')).blob();
+    const t0 = performance.now();
+    const svg = await vt.convert(blob, { ...vtracerColorOpts, width: 1000, height: 1000 });
+    out.vtracerConvert = { ms: +(performance.now() - t0).toFixed(1), bytes: byteLen(svg) };
+  } catch (e) {
+    out.vtracerConvert = { error: String(e && e.message || e) };
+  }
+  try {
+    const blob = await (await fetch('./samples/logo_1000.png')).blob();
+    const data = await decodeToImageData(blob);
+    const t0 = performance.now();
+    const svg = await vt.convertPixels(data.data, data.width, data.height, vtracerColorOpts);
+    out.vtracerPixels = { ms: +(performance.now() - t0).toFixed(1), bytes: byteLen(svg) };
+  } catch (e) {
+    out.vtracerPixels = { error: String(e && e.message || e) };
+  }
+  vt.terminate();
+  return out;
+};
+
+// ---------- Platform probes ----------
+window.probeWebpEncode = async function () {
+  const c = document.createElement('canvas');
+  c.width = 4; c.height = 4;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ff8800';
+  ctx.fillRect(0, 0, 4, 4);
+  const out = {};
+  for (const type of ['image/jpeg', 'image/webp', 'image/png']) {
+    out[type] = await new Promise((resolve) => {
+      c.toBlob((b) => resolve(b ? b.type : 'NULL'), type, 0.8);
+    });
+  }
+  return out;
+};
+
+window.probeClipboard = async function () {
+  const out = [];
+  if (!navigator.clipboard || !navigator.clipboard.writeText) return { supported: false, items: [] };
+  for (const kb of [256, 512, 1024, 5120]) {
+    const text = 'A'.repeat(kb * 1024);
+    const t0 = performance.now();
+    try {
+      await navigator.clipboard.writeText(text);
+      let readBack = false;
+      try { readBack = (await navigator.clipboard.readText()) === text; } catch {}
+      out.push({ kb, ok: true, readBack, ms: +(performance.now() - t0).toFixed(1) });
+    } catch (e) {
+      out.push({ kb, ok: false, error: String(e && e.message || e), ms: +(performance.now() - t0).toFixed(1) });
+    }
+  }
+  return { supported: true, items: out };
+};
+
+window.probeBase64Memory = async function () {
+  // 30 MB pseudo-random-ish payload, chunked base64 in main thread for simplicity
+  const size = 30 * 1024 * 1024;
+  const bytes = new Uint8Array(size);
+  for (let i = 0; i < size; i++) bytes[i] = (i * 31 + (i >> 8)) & 0xff;
+  const out = { size };
+  const t0 = performance.now();
+  const chunk = 3 * 1024 * 1024; // multiple of 3
+  const parts = [];
+  for (let off = 0; off < size; off += chunk) {
+    const sub = bytes.subarray(off, Math.min(size, off + chunk));
+    let s = '';
+    for (let i = 0; i < sub.length; i += 0x8000) {
+      s += String.fromCharCode.apply(null, sub.subarray(i, i + 0x8000));
+    }
+    parts.push(btoa(s));
+  }
+  const b64 = parts.join('');
+  out.ms = +(performance.now() - t0).toFixed(1);
+  out.base64Length = b64.length;
+  out.ratio = +(b64.length / size).toFixed(3);
+  if (performance.memory) {
+    out.usedJSHeapMB = +(performance.memory.usedJSHeapSize / 1048576).toFixed(1);
+    out.totalJSHeapMB = +(performance.memory.totalJSHeapSize / 1048576).toFixed(1);
+  }
+  return out;
+};
+
+window.probeRegexTimeout = async function () {
+  const out = {};
+  const t0 = performance.now();
+  const worker = new Worker(URL.createObjectURL(new Blob([
+    `self.onmessage = (e) => {
+       const { pattern, flags, text } = e.data;
+       const re = new RegExp(pattern, flags);
+       const start = Date.now();
+       const matches = [];
+       let m;
+       while ((m = re.exec(text)) !== null) {
+         matches.push(m.index);
+         if (matches.length > 1000) break;
+         if (m[0].length === 0) re.lastIndex++;
+       }
+       self.postMessage({ matches: matches.length, ms: Date.now() - start });
+     };`
+  ], { type: 'text/javascript' })));
+  const result = await new Promise((resolve) => {
+    let done = false;
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      worker.terminate();
+      resolve({ timedOut: true, termMs: +(performance.now() - t0).toFixed(1) });
+    }, 1000);
+    worker.onmessage = (ev) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve({ timedOut: false, ...ev.data });
+    };
+    worker.postMessage({ pattern: '(a+)+$', flags: '', text: 'a'.repeat(30) + '!' });
+  });
+  worker.terminate();
+  out.catastrophic = result;
+
+  // zero-width match guard test
+  const zw = await new Promise((resolve) => {
+    const w = new Worker(URL.createObjectURL(new Blob([
+      `self.onmessage = (e) => {
+         const re = new RegExp(e.data.pattern, e.data.flags);
+         let m, n = 0;
+         while ((m = re.exec(e.data.text)) !== null) {
+           n++;
+           if (m[0].length === 0) re.lastIndex++;
+           if (n > 1000) break;
+         }
+         self.postMessage({ matches: n });
+       };`
+    ], { type: 'text/javascript' })));
+    w.onmessage = (ev) => { w.terminate(); resolve(ev.data); };
+    w.postMessage({ pattern: 'a*', flags: 'g', text: 'bbb' });
+  });
+  out.zeroWidth = zw;
+  return out;
+};
+</script>
+</body>
+</html>

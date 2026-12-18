@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON Formatter, Validator &amp; Minifier — Free Online JSON Tool</title>
+<meta name="description" content="Format, validate, compress and sort JSON in your browser. Precise error location with line and column highlighting. Preserves big integers, duplicate keys and number formatting.">
+<link rel="canonical" href="/tools/json-formatter/">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="JSON Formatter, Validator &amp; Minifier — Free &amp; Private">
+<meta property="og:description" content="Format, validate and minify JSON locally with exact error line/column highlighting.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css?v=1">
+<link rel="stylesheet" href="/assets/css/layout.css?v=1">
+<link rel="stylesheet" href="./tool.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"JSON Formatter","applicationCategory":"DeveloperApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Format, validate, minify and sort JSON entirely in your browser while preserving large numbers and duplicate keys."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"/"},{"@type":"ListItem","position":2,"name":"JSON Formatter","item":"/tools/json-formatter/"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does the formatter lose precision on large integers?","acceptedAnswer":{"@type":"Answer","text":"No. Number tokens are preserved exactly as written, so 64-bit IDs and other integers larger than 2^53 are not rounded."}},{"@type":"Question","name":"What happens to duplicate keys?","acceptedAnswer":{"@type":"Answer","text":"Duplicate keys are kept in their original order instead of silently overwriting each other."}},{"@type":"Question","name":"Is my JSON uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Parsing, validation and formatting happen entirely in your browser."}},{"@type":"Question","name":"What JSON features are not supported?","acceptedAnswer":{"@type":"Answer","text":"This is a strict RFC 8259 validator: comments, trailing commas, single quotes, unquoted keys and NaN or Infinity are rejected with a specific error."}}]}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container json-tool">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">JSON Formatter</span>
+  </nav>
+  <div class="tool-hero">
+    <h1>JSON Formatter, Validator &amp; Minifier</h1>
+    <p class="lead">Format, validate, compress and sort JSON in your browser. Errors are reported with the exact line and column and highlighted in the editor. Large integers, duplicate keys and original number formatting are preserved exactly.</p>
+    <p class="privacy-note">All processing happens in your browser. Your files are never uploaded.</p>
+  </div>
+
+  <section class="panel">
+    <div class="json-actions">
+      <div class="field">
+        <label for="indentSelect">Indentation</label>
+        <select id="indentSelect" class="select select-inline">
+          <option value="2">2 spaces</option>
+          <option value="4">4 spaces</option>
+          <option value="tab">Tab</option>
+        </select>
+      </div>
+      <label class="checkbox-row">
+        <input id="sortKeys" type="checkbox">
+        <span>Sort keys</span>
+      </label>
+      <span class="toolbar-spacer"></span>
+      <button id="formatBtn" type="button" class="btn btn-primary btn-sm">Format</button>
+      <button id="minifyBtn" type="button" class="btn btn-sm">Minify</button>
+      <button id="validateBtn" type="button" class="btn btn-sm">Validate</button>
+    </div>
+
+    <div class="codec-grid json-grid">
+      <div>
+        <div class="area-label">
+          <label for="jsonInput">JSON input</label>
+          <span id="inputCount" class="char-count">0 characters</span>
+        </div>
+        <div id="jsonEditor" class="json-editor">
+          <pre id="jsonHighlight" aria-hidden="true"></pre>
+          <textarea id="jsonInput" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='Paste JSON here, for example {"name":"TinyTurn","items":[1,2,3]}'></textarea>
+        </div>
+        <div class="toolbar mt-10">
+          <button id="escapeBtn" type="button" class="btn btn-sm">Escape selection</button>
+          <button id="unescapeBtn" type="button" class="btn btn-sm">Unescape selection</button>
+          <button id="sampleBtn" type="button" class="btn btn-sm">Load sample</button>
+          <button id="clearBtn" type="button" class="btn btn-sm">Clear</button>
+        </div>
+        <p class="field-hint mt-6">Escape / Unescape works on the selected text (or the whole input when nothing is selected). Escape converts special characters into JSON escape sequences; Unescape reverses them.</p>
+      </div>
+      <div id="outputPanel" class="output-panel">
+        <div class="area-label">
+          <label for="jsonOutput">Output</label>
+          <span id="outputCount" class="char-count">0 characters</span>
+        </div>
+        <div id="jsonViewer" class="json-viewer hidden" tabindex="0" role="region" aria-label="Formatted JSON output"></div>
+        <textarea id="jsonOutput" class="output" rows="12" readonly spellcheck="false"></textarea>
+        <p id="outputNote" class="output-note hidden"></p>
+        <div class="toolbar output-toolbar mt-8">
+          <button id="maximizeBtn" type="button" class="btn btn-sm" aria-pressed="false" disabled>Maximize</button>
+          <button id="expandAllBtn" type="button" class="btn btn-sm" disabled>Expand all</button>
+          <button id="collapseAllBtn" type="button" class="btn btn-sm" disabled>Collapse all</button>
+          <span class="toolbar-spacer"></span>
+          <button id="copyBtn" type="button" class="btn btn-primary btn-sm" disabled>Copy output</button>
+          <button id="downloadBtn" type="button" class="btn btn-sm" disabled>Download .json</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="jsonError" class="alert alert-error hidden mt-10" role="alert"></div>
+    <div class="status-row mt-10" aria-live="polite">
+      <span id="statusText">Paste or type JSON to validate it.</span>
+    </div>
+  </section>
+
+  <section class="tool-content" aria-label="About this tool">
+    <article class="prose">
+      <h2>How to format and validate JSON</h2>
+      <ol>
+        <li>Paste JSON into the editor. Small inputs are validated as you type.</li>
+        <li>Choose an indentation of 2 spaces, 4 spaces or tabs, and tick <strong>Sort keys</strong> if you want object keys sorted alphabetically.</li>
+        <li>Click <strong>Format</strong> to pretty-print, <strong>Minify</strong> to remove all whitespace, or <strong>Validate</strong> to check syntax without changing the output.</li>
+        <li>The output is syntax-highlighted. Use the arrow buttons next to objects and arrays to fold sections, use <strong>Expand all</strong> / <strong>Collapse all</strong> for the whole tree, and click <strong>Maximize</strong> for a full-screen view. Copy and Download always use the complete output.</li>
+        <li>If the input is invalid, the error message shows the line, column and problem type, and the offending character is highlighted in the editor.</li>
+        <li>Copy the output or download it as a <code>.json</code> file.</li>
+      </ol>
+
+      <h2>Why this formatter is different</h2>
+      <p>Most online JSON formatters parse your data into JavaScript objects. That silently changes some inputs: integers above 2<sup>53</sup> lose precision, duplicate object keys are overwritten, and numbers like <code>1.0</code> or <code>1e3</code> are rewritten. This tool uses its own strict RFC 8259 parser that keeps every number token exactly as you wrote it and preserves duplicate keys in order. Strings are re-escaped according to the JSON standard, with non-ASCII characters left readable.</p>
+      <p>Error positions are computed by the same parser, so line and column numbers are identical in Chrome, Firefox and Safari instead of depending on each browser's error message.</p>
+
+      <h2>Limits and privacy</h2>
+      <ul>
+        <li>Everything runs locally in your browser — no JSON, keys or values are sent anywhere.</li>
+        <li>Input is limited to 2 MB. Above 512 KB, live validation and in-editor error highlighting are switched off automatically; use the Format, Minify or Validate buttons instead.</li>
+        <li>Only strict JSON is accepted: comments, trailing commas, single quotes, unquoted keys and <code>NaN</code>/<code>Infinity</code> produce clear errors.</li>
+        <li>Nesting deeper than 500 levels is rejected to avoid freezing the browser.</li>
+      </ul>
+    </article>
+
+    <div>
+      <article class="prose faq">
+        <h2>Frequently asked questions</h2>
+        <details open>
+          <summary>Will formatting change my large numbers or IDs?</summary>
+          <p>No. Numbers are kept as raw text, so a 64-bit ID such as <code>12345678901234567890</code> is not rounded, and <code>1.0</code> or <code>1e3</code> keep their original spelling.</p>
+        </details>
+        <details>
+          <summary>What happens to duplicate keys?</summary>
+          <p>They are preserved in their original order. When key sorting is enabled, duplicate keys stay next to each other in their original relative order.</p>
+        </details>
+        <details>
+          <summary>Why does it reject comments or trailing commas?</summary>
+          <p>RFC 8259 JSON does not allow comments or trailing commas. Rejecting them catches mistakes early; remove them before formatting.</p>
+        </details>
+        <details>
+          <summary>Is my JSON private?</summary>
+          <p>Yes. Parsing and formatting happen entirely in your browser with no network requests.</p>
+        </details>
+      </article>
+
+      <section class="related-tools" aria-label="Related tools">
+        <h2>Related tools</h2>
+        <div class="related-grid">
+          <a href="/tools/text-codec/"><strong>Text Codec</strong>Base64, URL and HTML entity encoding.</a>
+          <a href="/tools/file-base64/"><strong>File ↔ Base64</strong>Encode files for JSON payloads.</a>
+          <a href="/tools/regex-tester/"><strong>Regex Tester</strong>Test regular expressions with live matches.</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="/assets/js/site.js?v=1"></script>
+<script type="module" src="./tool.js?v=1"></script>
+</body>
+</html>

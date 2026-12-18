@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image to SVG Converter — Convert PNG, JPG, WebP to SVG Free</title>
+<meta name="description" content="Convert PNG, JPG, WebP, BMP, or GIF images to clean SVG vectors in your browser. Free, no upload, no sign-up. Black-and-white tracing for drawings, seals and signatures, color tracing for logos and flat illustrations.">
+<link rel="canonical" href="/tools/image-to-svg/">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Image to SVG Converter — Free &amp; Private">
+<meta property="og:description" content="Convert PNG, JPG, WebP images to SVG in your browser. No upload, no account.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css?v=1">
+<link rel="stylesheet" href="/assets/css/layout.css?v=1">
+<link rel="stylesheet" href="./tool.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Image to SVG Converter","applicationCategory":"ImageEditor","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript and WebAssembly","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Convert PNG, JPG, WebP, BMP and GIF images to SVG vectors entirely in your browser."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"/"},{"@type":"ListItem","position":2,"name":"Image to SVG","item":"/tools/image-to-svg/"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the image to SVG converter free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The tool is free to use with no account, watermark, or daily limit."}},{"@type":"Question","name":"Are my images uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Images are decoded and traced entirely in your browser using WebAssembly. Your files never leave your device."}},{"@type":"Question","name":"Which image formats can I convert?","acceptedAnswer":{"@type":"Answer","text":"PNG, JPG/JPEG, WebP, BMP and GIF (first frame) up to 10 MB and 40 megapixels."}},{"@type":"Question","name":"Why does a photo look blocky after conversion?","acceptedAnswer":{"@type":"Answer","text":"Bitmap tracing works best on flat colors, line art, logos, stamps and signatures. Photos contain continuous gradients and noise, which can only be approximated with many shapes, so results look posterized."}},{"@type":"Question","name":"Should I use black-and-white or color mode?","acceptedAnswer":{"@type":"Answer","text":"Use black-and-white mode for line drawings, seals, signatures and scanned documents. Use color mode for logos, icons and flat-color illustrations."}}]}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container svg-tool">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Image to SVG</span>
+  </nav>
+  <div class="tool-hero">
+    <h1>Image to SVG Converter</h1>
+    <p class="lead">Convert PNG, JPG, WebP, BMP or GIF images into scalable SVG vectors. Choose black-and-white tracing for drawings, seals and signatures, or color tracing for logos and flat illustrations.</p>
+    <p class="privacy-note">All processing happens in your browser. Your files are never uploaded.</p>
+  </div>
+
+  <div class="alert alert-warn" role="note">
+    <strong>Best results:</strong> logos, icons, line art, stamps, signatures, scanned documents and flat-color illustrations. <strong>Not recommended:</strong> photos, smooth gradients and grainy images — tracing can only approximate them with many shapes. No image is perfect for vectorization, so preview the result before downloading.
+  </div>
+  <div id="iosWarning" class="alert alert-error hidden" role="alert">
+    This tool requires iOS Safari 16.4 or later for color tracing. Please update iOS to use the color mode; black-and-white mode may still work on older versions.
+  </div>
+
+  <div class="tool-shell">
+    <aside class="tool-side" aria-label="Trace settings">
+      <section class="panel">
+        <h2 class="section-title">Mode</h2>
+        <div class="field">
+          <label for="modeSelect">Tracing mode</label>
+          <select id="modeSelect" class="select">
+            <option value="color">Color — logos &amp; illustrations</option>
+            <option value="bw">Black &amp; white — line art &amp; seals</option>
+          </select>
+          <p class="field-hint">Tip: single-color logos, text, stamps and signatures usually look much cleaner in <strong>Black &amp; white</strong> mode. Color mode is best for flat multi-color artwork.</p>
+        </div>
+
+        <h2 class="section-title">Presets</h2>
+        <div class="preset-row" role="group" aria-label="Presets">
+          <button type="button" class="btn btn-sm preset-btn" data-preset="logo">Logo</button>
+          <button type="button" class="btn btn-sm preset-btn" data-preset="lineart">Line art / Stamp</button>
+          <button type="button" class="btn btn-sm preset-btn" data-preset="illustration">Color illustration</button>
+          <button type="button" class="btn btn-sm preset-btn" data-preset="scan">Scanned document</button>
+        </div>
+
+        <div id="bwFields" class="hidden">
+          <h2 class="section-title">Black &amp; white settings</h2>
+          <div class="field">
+            <label for="threshold">Binarization threshold</label>
+            <div class="range-row">
+              <input id="threshold" type="range" min="0" max="255" step="1" value="128">
+              <output id="thresholdVal" class="range-value" for="threshold">128</output>
+            </div>
+          </div>
+          <div class="field">
+            <label for="denoise">Denoise (pre-blur passes)</label>
+            <div class="range-row">
+              <input id="denoise" type="range" min="0" max="3" step="1" value="0">
+              <output id="denoiseVal" class="range-value" for="denoise">0</output>
+            </div>
+          </div>
+          <div class="field">
+            <label for="alphamax">Corner smoothness</label>
+            <div class="range-row">
+              <input id="alphamax" type="range" min="0" max="1.33" step="0.01" value="1">
+              <output id="alphamaxVal" class="range-value" for="alphamax">1.00</output>
+            </div>
+            <p class="field-hint">0 keeps sharp corners; higher values round them into curves.</p>
+          </div>
+          <div class="field">
+            <label for="opttolerance">Curve fitting tolerance</label>
+            <div class="range-row">
+              <input id="opttolerance" type="range" min="0" max="1" step="0.05" value="0.2">
+              <output id="opttoleranceVal" class="range-value" for="opttolerance">0.20</output>
+            </div>
+          </div>
+          <div class="field">
+            <label for="minArea">Minimum path area (px²)</label>
+            <div class="range-row">
+              <input id="minArea" type="range" min="0" max="100" step="1" value="2">
+              <output id="minAreaVal" class="range-value" for="minArea">2</output>
+            </div>
+            <p class="field-hint">Suppresses specks and noise smaller than this area.</p>
+          </div>
+        </div>
+
+        <div id="colorFields">
+          <h2 class="section-title">Color settings</h2>
+          <div class="field">
+            <label for="maxColors">Number of colors</label>
+            <div class="range-row">
+              <input id="maxColors" type="range" min="2" max="32" step="1" value="16">
+              <output id="maxColorsVal" class="range-value" for="maxColors">16</output>
+            </div>
+          </div>
+          <div class="field">
+            <label for="filterSpeckle">Minimum block area (speckle filter)</label>
+            <div class="range-row">
+              <input id="filterSpeckle" type="range" min="0" max="20" step="1" value="4">
+              <output id="filterSpeckleVal" class="range-value" for="filterSpeckle">4</output>
+            </div>
+            <p class="field-hint">Reduced automatically for small images so thin details and small letters are not removed.</p>
+          </div>
+          <div class="field">
+            <label for="pathPrecision">Path coordinate precision (decimals)</label>
+            <div class="range-row">
+              <input id="pathPrecision" type="range" min="0" max="5" step="1" value="3">
+              <output id="pathPrecisionVal" class="range-value" for="pathPrecision">3</output>
+            </div>
+          </div>
+          <div class="field">
+            <label for="simplify">Path simplification tolerance (px)</label>
+            <div class="range-row">
+              <input id="simplify" type="range" min="0" max="2" step="0.25" value="0">
+              <output id="simplifyVal" class="range-value" for="simplify">0</output>
+            </div>
+            <p class="field-hint">0 turns simplification off. Higher values create fewer nodes.</p>
+          </div>
+          <div class="field">
+            <label for="curveMode">Curve mode</label>
+            <select id="curveMode" class="select">
+              <option value="spline">Smooth curves (spline)</option>
+              <option value="polygon">Straight lines (polygon)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="regenerateBtn" type="button" class="btn btn-primary btn-block" disabled>Generate SVG</button>
+        </div>
+        <div class="btn-row" style="margin-top:8px">
+          <button id="resetBtn" type="button" class="btn btn-sm">Reset all</button>
+        </div>
+        <p class="field-hint" id="largeHint" hidden>Images larger than 4 megapixels are traced only when you click <strong>Generate SVG</strong>.</p>
+      </section>
+    </aside>
+
+    <section class="tool-main">
+      <div class="panel">
+        <h2 class="section-title">1. Choose an image</h2>
+        <div id="dropZone" class="dropzone" role="button" tabindex="0" aria-label="Upload image: drag and drop or click to choose">
+          <p class="dropzone-title">Drop an image here, or click to choose</p>
+          <p class="dropzone-hint">PNG, JPG, WebP, BMP, GIF (first frame) · up to 10 MB · up to 40 MP · max long edge 1500 px for tracing</p>
+          <button type="button" id="chooseBtn" class="btn btn-primary btn-sm">Choose image</button>
+          <input id="fileInput" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif">
+        </div>
+        <p id="fileMeta" class="file-meta" aria-live="polite"></p>
+        <p id="smallImageHint" class="alert alert-info hidden mt-10" role="note"></p>
+        <div id="errorBox" class="alert alert-error hidden" role="alert" style="margin-top:10px"></div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar" style="margin-bottom:10px">
+          <h2 class="section-title" style="margin:0">2. Preview &amp; compare</h2>
+          <span class="toolbar-spacer"></span>
+          <div class="compare-toggle" role="group" aria-label="Compare view">
+            <button type="button" class="btn btn-sm" data-view="original" aria-pressed="false">Original</button>
+            <button type="button" class="btn btn-sm" data-view="result" aria-pressed="false">Result</button>
+          </div>
+          <label class="field-label" for="zoomSelect" style="font-size:0.82rem">Zoom</label>
+          <select id="zoomSelect" class="select" style="width:auto;min-height:36px;padding:4px 8px">
+            <option value="100">100%</option>
+            <option value="200">200%</option>
+            <option value="400">400%</option>
+          </select>
+        </div>
+        <div id="previewSplit" class="preview-split">
+          <div class="preview-pane pane-original">
+            <div class="pane-head">Original</div>
+            <div id="originalStage" class="preview-stage">
+              <p class="img-checker-note" id="originalPlaceholder">No image selected yet.</p>
+              <img id="originalImg" alt="Original uploaded image" class="hidden">
+            </div>
+          </div>
+          <div class="preview-pane pane-result">
+            <div class="pane-head">SVG result</div>
+            <div id="svgStage" class="preview-stage">
+              <p class="img-checker-note" id="svgPlaceholder">The traced SVG preview will appear here.</p>
+              <img id="svgImg" alt="Traced SVG preview" class="hidden">
+            </div>
+          </div>
+        </div>
+        <div class="status-line" style="margin-top:10px" aria-live="polite">
+          <span id="spinner" class="spinner hidden" aria-hidden="true"></span>
+          <span id="statusText">Select an image to begin.</span>
+          <button id="cancelBtn" type="button" class="btn btn-sm btn-danger hidden">Cancel</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="section-title">3. Result &amp; download</h2>
+        <dl class="stat-grid" style="margin-bottom:12px">
+          <div class="stat"><dt>Paths</dt><dd id="statPaths">—</dd></div>
+          <div class="stat"><dt>SVG size</dt><dd id="statSize">—</dd></div>
+          <div class="stat"><dt>Nodes</dt><dd id="statNodes">—</dd></div>
+          <div class="stat"><dt>Output size</dt><dd id="statDims">—</dd></div>
+        </dl>
+        <div class="filename-row">
+          <label for="filenameInput">File name</label>
+          <input id="filenameInput" class="input" type="text" value="converted.svg" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="toolbar" style="margin-bottom:10px">
+          <button id="downloadSvgBtn" type="button" class="btn btn-primary" disabled>Download SVG</button>
+          <button id="copySvgBtn" type="button" class="btn" disabled>Copy SVG code</button>
+        </div>
+        <div class="export-row">
+          <span class="label">Export PNG:</span>
+          <button type="button" class="btn btn-sm export-png" data-scale="1" disabled>1x</button>
+          <button type="button" class="btn btn-sm export-png" data-scale="2" disabled>2x</button>
+          <button type="button" class="btn btn-sm export-png" data-scale="4" disabled>4x</button>
+          <span class="field-hint" id="exportHint">Max output: 4096 px per side or 16 MP per image.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="tool-content" aria-label="About this tool">
+    <article class="prose">
+      <h2>How to convert an image to SVG</h2>
+      <ol>
+        <li>Choose a PNG, JPG, WebP, BMP or GIF image by dragging it onto the upload area, clicking <strong>Choose image</strong>, or pasting an image from your clipboard.</li>
+        <li>Pick <strong>Black &amp; white</strong> for line art, stamps, signatures or scans, or <strong>Color</strong> for logos, icons and flat illustrations.</li>
+        <li>Start from a preset, then fine-tune the threshold, colors, or simplification settings if needed.</li>
+        <li>Check the side-by-side preview at up to 400% zoom, then download the SVG, copy the SVG code, or export a PNG at 1x, 2x or 4x.</li>
+      </ol>
+
+      <h2>What image-to-SVG conversion works best for</h2>
+      <p>Vector tracing turns pixels into editable paths. That works beautifully when the source image has clear edges and a small number of flat colors: brand logos, app icons, line drawings, rubber stamps, handwritten signatures, laser-cutting templates, embroidery patterns and scanned technical drawings. The output scales to any size without getting blurry and can be edited in Illustrator, Inkscape or Figma.</p>
+      <p>Black-and-white mode uses Potrace to produce smooth, compact curves for single-color artwork. Color mode uses VTracer to group pixels into colored shapes, which gives clean results for logos and flat illustrations with a limited palette.</p>
+
+      <h2>Limitations to know</h2>
+      <ul>
+        <li>Photographs, smooth gradients, shadows and heavy noise cannot be represented with a few clean shapes. Tracing them produces a posterized look with many paths; this tool is not a photo vectorizer.</li>
+        <li>Large images are proportionally downscaled so the longest edge is 1500 px before tracing, keeping processing fast in your browser.</li>
+        <li>Files are limited to 10 MB and 40 megapixels. Everything runs locally on your device — nothing is uploaded.</li>
+      </ul>
+    </article>
+
+    <div>
+      <article class="prose faq">
+        <h2>Frequently asked questions</h2>
+        <details open>
+          <summary>Are my images uploaded to a server?</summary>
+          <p>No. Your image stays on your device. Decoding, tracing and exporting all happen in your browser using WebAssembly, so you can even use the tool offline after the page has loaded.</p>
+        </details>
+        <details>
+          <summary>Is this image to SVG converter free?</summary>
+          <p>Yes. There is no account, watermark or usage limit, and no file size upgrade to buy.</p>
+        </details>
+        <details>
+          <summary>Why does my photo look blocky after conversion?</summary>
+          <p>Photos contain millions of subtly different colors and continuous gradients. A vector file describes shapes, not pixels, so a photo gets approximated by many small shapes. For photos, keep the raster image or use a dedicated photo editor instead.</p>
+        </details>
+        <details>
+          <summary>Should I use black-and-white or color mode?</summary>
+          <p>Choose black-and-white for signatures, stamps, line art and scanned drawings. Choose color for logos, icons and flat illustrations. Each preset on the left sets sensible starting values for these cases.</p>
+        </details>
+        <details>
+          <summary>Can I edit the SVG in Illustrator, Inkscape or Figma?</summary>
+          <p>Yes. The downloaded file is standard SVG containing vector paths. You can recolor, scale, combine or simplify paths in any vector editor.</p>
+        </details>
+        <details>
+          <summary>Why is my SVG larger than expected?</summary>
+          <p>Complex or noisy images produce more paths. Lower the number of colors in color mode, raise the speckle filter or minimum path area, or enable path simplification to reduce the file size.</p>
+        </details>
+      </article>
+
+      <section class="related-tools" aria-label="Related tools">
+        <h2>Related tools</h2>
+        <div class="related-grid">
+          <a href="/tools/image-compressor/"><strong>Image Compressor</strong>Compress and convert PNG, JPG or WebP files locally.</a>
+          <a href="/tools/image-color-picker/"><strong>Image Color Picker</strong>Pick exact colors and build a palette from an image.</a>
+          <a href="/tools/svg-optimizer/"><strong>SVG Optimizer</strong>Shrink an SVG and remove editor metadata.</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="/assets/js/site.js?v=1"></script>
+<script type="module" src="./tool.js?v=1"></script>
+</body>
+</html>

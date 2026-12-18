@@ -1,0 +1,22 @@
+{
+  "name": "poc",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "esm-potrace-wasm": "^0.5.1",
+    "imagetracerjs": "^1.2.6",
+    "jszip": "^3.10.2",
+    "playwright": "^1.57.0",
+    "qrcode-generator": "^2.0.4",
+    "svgo": "^4.1.0",
+    "vtracer-browser": "^0.0.3"
+  }
+}

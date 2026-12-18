@@ -1,0 +1,29 @@
+{
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+  "webp": {
+    "image/jpeg": "image/jpeg",
+    "image/webp": "image/webp",
+    "image/png": "image/png"
+  },
+  "smoke": {
+    "env": {
+      "OffscreenCanvas": "undefined",
+      "createImageBitmap": "function",
+      "clipboard": true,
+      "deviceMemory": null,
+      "supportedValuesOf": "function"
+    },
+    "potrace": {
+      "ms": 58,
+      "bytes": 5572
+    },
+    "vtracerConvert": {
+      "error": "tracing an image in a worker needs OffscreenCanvas (Chrome 69+, Firefox 105+, Safari 16.4+); pass raw pixels to convertPixels on older browsers"
+    },
+    "vtracerPixels": {
+      "ms": 822,
+      "bytes": 14068
+    }
+  },
+  "errors": []
+}

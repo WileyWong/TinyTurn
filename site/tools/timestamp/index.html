@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unix Timestamp Converter — Epoch to Date &amp; Time Zone Tool</title>
+<meta name="description" content="Convert Unix timestamps (seconds or milliseconds) to dates and dates back to timestamps in any time zone. Shows ISO 8601, RFC 2822 and local time. Free and private.">
+<link rel="canonical" href="/tools/timestamp/">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Unix Timestamp Converter — Free &amp; Private">
+<meta property="og:description" content="Convert between Unix timestamps and human-readable dates in any time zone.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css?v=1">
+<link rel="stylesheet" href="/assets/css/layout.css?v=1">
+<link rel="stylesheet" href="./tool.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Unix Timestamp Converter","applicationCategory":"DeveloperApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Convert between Unix timestamps in seconds or milliseconds and human-readable dates across time zones."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"/"},{"@type":"ListItem","position":2,"name":"Timestamp Converter","item":"/tools/timestamp/"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a Unix timestamp?","acceptedAnswer":{"@type":"Answer","text":"A Unix timestamp is the number of seconds (or milliseconds) that have elapsed since 1 January 1970 at 00:00:00 UTC, not counting leap seconds."}},{"@type":"Question","name":"How do I know if a timestamp is in seconds or milliseconds?","acceptedAnswer":{"@type":"Answer","text":"10-digit positive timestamps usually represent seconds and 13-digit timestamps represent milliseconds. This tool detects the length automatically."}},{"@type":"Question","name":"Which time zone is used for the date input?","acceptedAnswer":{"@type":"Answer","text":"The selected time zone is used both to interpret the date and time you enter and to display converted results. The default is your browser's local time zone."}},{"@type":"Question","name":"Is the converter private?","acceptedAnswer":{"@type":"Answer","text":"Yes. All conversions use your browser's built-in date and time zone APIs; nothing is sent to a server."}}]}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container ts-tool">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Timestamp Converter</span>
+  </nav>
+  <div class="tool-hero">
+    <h1>Timestamp Converter</h1>
+    <p class="lead">Convert Unix timestamps to human-readable dates and dates back to Unix timestamps. Auto-detects seconds (10 digits) and milliseconds (13 digits), supports any time zone, and shows ISO 8601, RFC 2822 and local formats.</p>
+    <p class="privacy-note">All processing happens in your browser. Your files are never uploaded.</p>
+  </div>
+
+  <div class="ts-grid mb-12">
+    <section class="panel">
+      <h2 class="section-title">Current Unix timestamp</h2>
+      <div class="now-bar">
+        <div class="now-item">
+          <span class="now-label">Seconds</span>
+          <span id="currentSec" class="now-value">—</span>
+          <button id="copyCurrentSecBtn" type="button" class="btn btn-sm">Copy</button>
+        </div>
+        <div class="now-item">
+          <span class="now-label">Milliseconds</span>
+          <span id="currentMs" class="now-value">—</span>
+          <button id="copyCurrentMsBtn" type="button" class="btn btn-sm">Copy</button>
+        </div>
+      </div>
+      <p class="field-hint mt-6" id="localZoneInfo"></p>
+    </section>
+
+    <section class="panel">
+      <div class="field mb-6">
+        <label for="tzSelect">Interpret &amp; display in time zone</label>
+        <select id="tzSelect" class="select tz-field"></select>
+        <p class="field-hint">The selected time zone is used to interpret the date input and to display results. UTC and ISO 8601 are always shown too.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel mb-12">
+    <h2 class="section-title">Timestamp → Date</h2>
+    <label class="field-label" for="tsInput">Unix timestamp (seconds or milliseconds)</label>
+    <div class="input-row mt-6">
+      <input id="tsInput" class="input mono" type="text" inputmode="numeric" placeholder="e.g. 1734567890 or 1734567890123" spellcheck="false" autocomplete="off">
+      <button id="tsNowBtn" type="button" class="btn btn-sm">Use current time</button>
+    </div>
+    <div id="tsError" class="alert alert-error hidden mt-10" role="alert"></div>
+    <dl class="result-list mt-10">
+      <div class="result-row"><dt>Selected time zone</dt><dd id="tsLocal"><span class="placeholder">—</span></dd><button type="button" class="btn btn-sm copy-btn" data-target="tsLocal">Copy</button></div>
+      <div class="result-row"><dt>UTC</dt><dd id="tsUtc"><span class="placeholder">—</span></dd><button type="button" class="btn btn-sm copy-btn" data-target="tsUtc">Copy</button></div>
+      <div class="result-row"><dt>ISO 8601</dt><dd id="tsIso"><span class="placeholder">—</span></dd><button type="button" class="btn btn-sm copy-btn" data-target="tsIso">Copy</button></div>
+      <div class="result-row"><dt>RFC 2822</dt><dd id="tsRfc"><span class="placeholder">—</span></dd><button type="button" class="btn btn-sm copy-btn" data-target="tsRfc">Copy</button></div>
+      <div class="result-row"><dt>Weekday</dt><dd id="tsWeekday"><span class="placeholder">—</span></dd><button type="button" class="btn btn-sm copy-btn" data-target="tsWeekday">Copy</button></div>
+      <div class="result-row"><dt>Time zone offset</dt><dd id="tsOffset"><span class="placeholder">—</span></dd><button type="button" class="btn btn-sm copy-btn" data-target="tsOffset">Copy</button></div>
+    </dl>
+    <p id="tsDetected" class="field-hint mt-8"></p>
+  </section>
+
+  <section class="panel">
+    <h2 class="section-title">Date → Timestamp</h2>
+    <label class="field-label" for="dateInput">Local date and time in the selected time zone</label>
+    <div class="input-row mt-6">
+      <input id="dateInput" class="input mono" type="text" inputmode="numeric" placeholder="2026-12-18 10:30:00" spellcheck="false" autocomplete="off" aria-describedby="dateFormatHint">
+      <button id="dateNowBtn" type="button" class="btn btn-sm">Use current time</button>
+    </div>
+    <p id="dateFormatHint" class="field-hint mt-6">Type the date as <strong>YYYY-MM-DD HH:mm:ss</strong> (seconds optional), for example <code>2026-12-18 10:30:00</code>. The time is interpreted in the selected time zone above.</p>
+    <div id="dateError" class="alert alert-error hidden mt-10" role="alert"></div>
+    <p id="dateWarning" class="warning-text hidden"></p>
+    <dl class="result-list mt-10">
+      <div class="result-row"><dt>Unix seconds</dt><dd id="dateSeconds"><span class="placeholder">—</span></dd><button type="button" class="btn btn-sm copy-btn" data-target="dateSeconds">Copy</button></div>
+      <div class="result-row"><dt>Unix milliseconds</dt><dd id="dateMillis"><span class="placeholder">—</span></dd><button type="button" class="btn btn-sm copy-btn" data-target="dateMillis">Copy</button></div>
+      <div class="result-row"><dt>UTC</dt><dd id="dateUtc"><span class="placeholder">—</span></dd><button type="button" class="btn btn-sm copy-btn" data-target="dateUtc">Copy</button></div>
+      <div class="result-row"><dt>ISO 8601</dt><dd id="dateIso"><span class="placeholder">—</span></dd><button type="button" class="btn btn-sm copy-btn" data-target="dateIso">Copy</button></div>
+      <div class="result-row"><dt>RFC 2822</dt><dd id="dateRfc"><span class="placeholder">—</span></dd><button type="button" class="btn btn-sm copy-btn" data-target="dateRfc">Copy</button></div>
+      <div class="result-row"><dt>Weekday</dt><dd id="dateWeekday"><span class="placeholder">—</span></dd><button type="button" class="btn btn-sm copy-btn" data-target="dateWeekday">Copy</button></div>
+    </dl>
+    <div class="mt-10">
+      <button id="resetBtn" type="button" class="btn btn-sm">Reset</button>
+    </div>
+  </section>
+
+  <section class="tool-content" aria-label="About this tool">
+    <article class="prose">
+      <h2>How to convert timestamps</h2>
+      <ol>
+        <li><strong>Timestamp → Date:</strong> paste a 10-digit (seconds) or 13-digit (milliseconds) Unix timestamp. The converter detects the unit automatically and shows the result in the selected time zone, UTC, ISO 8601 and RFC 2822.</li>
+        <li><strong>Date → Timestamp:</strong> enter a date and time, choose the time zone those local values belong to, and get Unix seconds and milliseconds instantly.</li>
+        <li>Use the time zone selector to change how both inputs and outputs are interpreted — the default is your browser's local time zone.</li>
+        <li>Click <strong>Copy</strong> next to any value you need. The current timestamp at the top updates in real time.</li>
+      </ol>
+
+      <h2>Understanding Unix time and time zones</h2>
+      <p>Unix time is the number of seconds since 1 January 1970, 00:00:00 UTC, ignoring leap seconds. Because it is independent of time zones, the same timestamp represents different wall-clock times around the world. <strong>10-digit</strong> numbers normally represent seconds (sufficient until the year 2286), while <strong>13-digit</strong> numbers represent milliseconds, which are common in JavaScript.</p>
+      <p>When you type a date, the selected time zone is used to interpret that wall-clock time — for example, selecting Asia/Tokyo and entering 10:00 gives the instant when it is 10:00 in Tokyo. Results always also show UTC and ISO 8601 so there is no ambiguity. Around daylight-saving transitions a local time can be skipped or repeated; the page warns you when the entered time falls in a gap or overlap.</p>
+
+      <h2>Privacy and limits</h2>
+      <ul>
+        <li>All conversions use your browser's built-in <code>Intl</code> date and time zone APIs — nothing is sent to a server.</li>
+        <li>Supported time zones come from your browser (with a built-in fallback list for older versions).</li>
+        <li>Timestamps outside JavaScript's date range (about ±8.64 × 10<sup>15</sup> milliseconds) are rejected with an error.</li>
+      </ul>
+    </article>
+
+    <div>
+      <article class="prose faq">
+        <h2>Frequently asked questions</h2>
+        <details open>
+          <summary>What is a Unix timestamp?</summary>
+          <p>It is the number of seconds (or milliseconds) since the Unix epoch: 1 January 1970 at 00:00:00 UTC. It is widely used in APIs, logs and databases.</p>
+        </details>
+        <details>
+          <summary>Should I enter seconds or milliseconds?</summary>
+          <p>You can enter either. A 10-digit number is treated as seconds and a 13-digit number as milliseconds. Other lengths produce a clear error so you do not accidentally convert the wrong unit.</p>
+        </details>
+        <details>
+          <summary>Which time zone is used when converting a date to a timestamp?</summary>
+          <p>The time zone selected at the top of the page. It is used both to interpret the date and time you type and to display converted timestamps. The default is your browser's local time zone.</p>
+        </details>
+        <details>
+          <summary>Why does a daylight-saving time show a warning?</summary>
+          <p>When clocks spring forward, some local times do not exist; when they fall back, some local times occur twice. The converter indicates when your entered time falls in such a gap or overlap.</p>
+        </details>
+      </article>
+
+      <section class="related-tools" aria-label="Related tools">
+        <h2>Related tools</h2>
+        <div class="related-grid">
+          <a href="/tools/text-codec/"><strong>Text Codec</strong>Base64, URL and HTML entity encoding.</a>
+          <a href="/tools/json-formatter/"><strong>JSON Formatter</strong>Format, validate and minify JSON.</a>
+          <a href="/tools/regex-tester/"><strong>Regex Tester</strong>Test regular expressions with a timeout guard.</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="/assets/js/site.js?v=1"></script>
+<script type="module" src="./tool.js?v=1"></script>
+</body>
+</html>

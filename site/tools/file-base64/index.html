@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File to Base64 Converter — Encode Any File (PDF, Word, ZIP, Images)</title>
+<meta name="description" content="Convert any file to Base64 or Data URL — PDF, Word, Excel, ZIP, images, fonts — or decode Base64 back to a file. Works entirely in your browser; files are never uploaded.">
+<link rel="canonical" href="/tools/file-base64/">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="File to Base64 Converter — Free &amp; Private">
+<meta property="og:description" content="Encode any file to Base64/Data URL or decode Base64 back to a file locally in your browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css?v=1">
+<link rel="stylesheet" href="/assets/css/layout.css?v=1">
+<link rel="stylesheet" href="./tool.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"File to Base64 Converter","applicationCategory":"DeveloperApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Encode any file to Base64 or Data URL, and decode Base64 back to a downloadable file, entirely in your browser."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"/"},{"@type":"ListItem","position":2,"name":"File ↔ Base64","item":"/tools/file-base64/"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are my files uploaded when converting to Base64?","acceptedAnswer":{"@type":"Answer","text":"No. Files are read and encoded inside your browser using JavaScript. Nothing is sent to a server."}},{"@type":"Question","name":"What file types can I convert to Base64?","acceptedAnswer":{"@type":"Answer","text":"Any file type works, including PDF, Word, Excel, PowerPoint, ZIP, images, fonts, audio and small videos, up to the device size limit shown on the page."}},{"@type":"Question","name":"Can I decode Base64 back into the original file?","acceptedAnswer":{"@type":"Answer","text":"Yes. Paste plain Base64 or a Data URL into the Base64 to File tab, choose a file type if the Data URL has no prefix, and download the reconstructed file."}},{"@type":"Question","name":"Why should I download a .txt file for large Base64 strings?","acceptedAnswer":{"@type":"Answer","text":"Browsers can become unreliable when copying very large strings to the clipboard. When the output is larger than the clipboard threshold, download the .txt file instead and open it in your editor."}}]}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container file-b64">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">File ↔ Base64</span>
+  </nav>
+  <div class="tool-hero">
+    <h1>File ↔ Base64 Converter</h1>
+    <p class="lead">Encode any file — PDF, Word, Excel, ZIP, images, fonts and more — to Base64 or a Data URL, or decode Base64 back into a downloadable file. Everything happens locally in your browser.</p>
+    <p class="privacy-note">All processing happens in your browser. Your files are never uploaded.</p>
+  </div>
+
+  <section class="panel">
+    <div class="tabs" role="tablist" aria-label="Conversion direction">
+      <button type="button" class="tab" role="tab" id="tabEncode" aria-selected="true" aria-controls="panelEncode">File → Base64</button>
+      <button type="button" class="tab" role="tab" id="tabDecode" aria-selected="false" aria-controls="panelDecode">Base64 → File</button>
+    </div>
+
+    <!-- Encode -->
+    <section id="panelEncode" role="tabpanel" aria-labelledby="tabEncode" class="mode-panel">
+      <div class="panel-stack">
+        <div>
+          <h2 class="section-title">1. Choose any file</h2>
+          <div id="b64DropZone" class="dropzone" role="button" tabindex="0" aria-label="Upload any file: drag and drop or click to choose">
+            <p class="dropzone-title">Drop any file here, or click to choose</p>
+            <p class="dropzone-hint">Any MIME type · PDF, Word, Excel, PowerPoint, ZIP, images, fonts…</p>
+            <button type="button" id="b64ChooseBtn" class="btn btn-primary btn-sm">Choose file</button>
+            <input id="b64FileInput" class="sr-only" type="file">
+          </div>
+          <p id="b64LimitNote" class="limit-note"></p>
+          <p id="b64FileMeta" class="file-meta" aria-live="polite"></p>
+          <div id="encError" class="alert alert-error hidden mt-10" role="alert"></div>
+          <div id="encProgressWrap" class="progress-row hidden">
+            <div class="progress" role="progressbar" aria-label="Encoding progress" aria-valuemin="0" aria-valuemax="100"><span id="encBar"></span></div>
+            <span id="encPercent" class="progress-text">0%</span>
+            <button id="encCancelBtn" type="button" class="btn btn-sm btn-danger">Cancel</button>
+          </div>
+        </div>
+
+        <div id="encResult" class="hidden">
+          <hr class="divider">
+          <h2 class="section-title">2. Output &amp; options</h2>
+          <div class="field">
+            <label for="mimeInput">MIME type</label>
+            <input id="mimeInput" class="input" type="text" value="application/octet-stream" spellcheck="false" autocomplete="off">
+            <p class="field-hint">Detected from the file when available. You can edit this to change the Data URL prefix.</p>
+          </div>
+          <dl class="stat-grid mb-12">
+            <div class="stat"><dt>Original size</dt><dd id="encStatOriginal">—</dd></div>
+            <div class="stat"><dt>Base64 length</dt><dd id="encStatLength">—</dd></div>
+            <div class="stat"><dt>Size increase</dt><dd id="encStatIncrease">—</dd></div>
+            <div class="stat"><dt>MIME</dt><dd id="encStatMime">—</dd></div>
+          </dl>
+          <div class="out-tabs" role="group" aria-label="Output format">
+            <button type="button" class="out-tab" data-out="plain" aria-pressed="true">Plain Base64</button>
+            <button type="button" class="out-tab" data-out="dataurl" aria-pressed="false">Data URL</button>
+            <button type="button" class="out-tab" data-out="usage" aria-pressed="false" id="usageTab">HTML / CSS usage</button>
+          </div>
+          <label class="field-label" for="encOutput">Output (preview)</label>
+          <textarea id="encOutput" class="output" readonly spellcheck="false" rows="8"></textarea>
+          <p id="encTruncNote" class="output-note hidden"></p>
+          <div class="result-actions">
+            <button id="encCopyBtn" type="button" class="btn btn-primary">Copy</button>
+            <button id="encDownloadBtn" type="button" class="btn">Download .txt</button>
+            <button id="encResetBtn" type="button" class="btn btn-sm">Clear</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Decode -->
+    <section id="panelDecode" role="tabpanel" aria-labelledby="tabDecode" class="mode-panel" hidden>
+      <div class="panel-stack">
+        <div class="decode-grid">
+          <div>
+            <h2 class="section-title">1. Paste Base64 or a Data URL</h2>
+            <label class="field-label" for="b64Input">Base64 input</label>
+            <textarea id="b64Input" class="textarea" rows="9" spellcheck="false" placeholder="Paste Base64 text or data:application/pdf;base64,..."></textarea>
+            <p class="field-hint">Whitespace and line breaks are ignored. Missing padding, URL-safe characters (- and _) and an omitted Data URL prefix are tolerated.</p>
+          </div>
+          <div>
+            <h2 class="section-title">2. File details</h2>
+            <div class="field">
+              <label for="typeSelect">File type</label>
+              <select id="typeSelect" class="select">
+                <option value="">Select file type…</option>
+                <option value="pdf">PDF (.pdf)</option>
+                <option value="docx">Word (.docx)</option>
+                <option value="xlsx">Excel (.xlsx)</option>
+                <option value="pptx">PowerPoint (.pptx)</option>
+                <option value="zip">ZIP (.zip)</option>
+                <option value="png">PNG image (.png)</option>
+                <option value="jpg">JPEG image (.jpg)</option>
+                <option value="webp">WebP image (.webp)</option>
+                <option value="svg">SVG image (.svg)</option>
+                <option value="other">Other…</option>
+              </select>
+              <p class="field-hint" id="typeHint">Detected automatically when the input starts with a Data URL.</p>
+            </div>
+            <div id="customExtField" class="field hidden">
+              <label for="customExt">File extension</label>
+              <input id="customExt" class="input" type="text" value="bin" spellcheck="false" autocomplete="off" maxlength="16">
+            </div>
+            <div class="field">
+              <label for="decFileName">File name</label>
+              <input id="decFileName" class="input" type="text" value="decoded.bin" spellcheck="false" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button id="decodeBtn" type="button" class="btn btn-primary">Decode to file</button>
+          <button id="decClearBtn" type="button" class="btn btn-sm">Clear</button>
+        </div>
+
+        <div id="decProgressWrap" class="progress-row hidden">
+          <div class="progress" role="progressbar" aria-label="Decoding progress" aria-valuemin="0" aria-valuemax="100"><span id="decBar"></span></div>
+          <span id="decPercent" class="progress-text">0%</span>
+          <button id="decCancelBtn" type="button" class="btn btn-sm btn-danger">Cancel</button>
+        </div>
+
+        <div id="decError" class="alert alert-error hidden" role="alert"></div>
+
+        <div id="decResult" class="hidden">
+          <hr class="divider">
+          <h2 class="section-title">3. Decoded file</h2>
+          <dl class="stat-grid">
+            <div class="stat"><dt>File name</dt><dd id="decStatName">—</dd></div>
+            <div class="stat"><dt>Type</dt><dd id="decStatType">—</dd></div>
+            <div class="stat"><dt>Size</dt><dd id="decStatSize">—</dd></div>
+          </dl>
+          <div id="decPreview" class="preview-box"><p>No preview available yet.</p></div>
+          <div class="result-actions">
+            <button id="decDownloadBtn" type="button" class="btn btn-primary">Download file</button>
+          </div>
+          <div id="decSecurityNote" class="alert alert-info mt-10">
+            For safety, only image files are previewed (rendered as an image, never opened as a document). Non-image files are downloaded directly — your browser will not open them inline.
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="tool-content" aria-label="About this tool">
+    <article class="prose">
+      <h2>How to use the file to Base64 converter</h2>
+      <ol>
+        <li>To encode, drop any file onto the upload area or click <strong>Choose file</strong>. The file is read and encoded locally in a background worker with a progress bar.</li>
+        <li>Switch between <strong>Plain Base64</strong>, a full <strong>Data URL</strong>, and an <strong>HTML / CSS usage</strong> snippet for images and fonts. Edit the MIME type if needed.</li>
+        <li>Copy the result, or download it as a <code>.txt</code> file — large Base64 strings are easier and more reliable to download than to paste.</li>
+        <li>To decode, open the <strong>Base64 → File</strong> tab, paste Base64 text or a Data URL, pick a file type if no MIME prefix is present, and choose <strong>Decode to file</strong>.</li>
+      </ol>
+
+      <h2>What people use it for</h2>
+      <p>Embedding small images and fonts directly into HTML, CSS or Markdown; sending binary attachments through JSON APIs or low-code platforms; storing a PDF or Word document inside a configuration file; and reconstructing files from API responses that return Base64. Because the converter accepts any MIME type, it is not limited to images.</p>
+
+      <h2>Limits and privacy</h2>
+      <ul>
+        <li><strong>Nothing is uploaded.</strong> File reading, Base64 encoding and decoding run in your browser. You can verify in the Network tab that no file content is sent anywhere.</li>
+        <li>File size is capped at 30 MB on desktop and 15 MB on mobile devices to stay within browser memory limits. The current limit is shown above the upload area.</li>
+        <li>Base64 adds about 33% to the size of a file. Outputs larger than 200 KB show only a truncated preview on the page; copying and downloading always use the full content.</li>
+        <li>Clipboard copying supports up to 5 MB per copy on desktop browsers; on mobile devices the threshold is lower (256 KB) for reliability. For larger results, use the <strong>Download .txt</strong> button.</li>
+      </ul>
+    </article>
+
+    <div>
+      <article class="prose faq">
+        <h2>Frequently asked questions</h2>
+        <details open>
+          <summary>Are my files uploaded to a server?</summary>
+          <p>No. Everything runs in your browser, including the background worker that reads and encodes the file. No file name, type or content is sent to any server.</p>
+        </details>
+        <details>
+          <summary>What is a Data URL?</summary>
+          <p>A Data URL embeds the MIME type and Base64 payload in one string, such as <code>data:image/png;base64,iVBOR…</code>. Browsers can use it directly in <code>&lt;img src&gt;</code> or CSS <code>url()</code>.</p>
+        </details>
+        <details>
+          <summary>Can I convert Word, Excel and PDF files?</summary>
+          <p>Yes. Any file type is accepted as long as it is within the size limit. For the reverse direction, choose the matching file type when the Base64 input has no Data URL prefix so the right extension is added.</p>
+        </details>
+        <details>
+          <summary>Why does the decode tab ask for a file type?</summary>
+          <p>Raw Base64 does not contain information about the original file. If you paste a Data URL, the MIME type is read automatically. Otherwise select the type (PDF, DOCX, XLSX, PPTX, ZIP, PNG, JPEG, WebP, SVG or Other) so the decoded file gets a sensible extension.</p>
+        </details>
+        <details>
+          <summary>Why should I use “Download .txt” instead of copying?</summary>
+          <p>Browsers can fail or become slow when writing very large strings to the clipboard. Downloading the full Base64 text to a <code>.txt</code> file avoids clipboard limits and works for the largest supported files.</p>
+        </details>
+        <details>
+          <summary>Is decoded content safe to view?</summary>
+          <p>Image results are shown only as an image preview. Other files are never opened inline — you have to download them and open them with an application you trust.</p>
+        </details>
+      </article>
+
+      <section class="related-tools" aria-label="Related tools">
+        <h2>Related tools</h2>
+        <div class="related-grid">
+          <a href="/tools/text-codec/"><strong>Text Codec</strong>Base64, URL and HTML entity encoding for text.</a>
+          <a href="/tools/image-compressor/"><strong>Image Compressor</strong>Shrink images before embedding them.</a>
+          <a href="/tools/json-formatter/"><strong>JSON Formatter</strong>Format, validate and compress JSON safely.</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="/assets/js/site.js?v=1"></script>
+<script type="module" src="./tool.js?v=1"></script>
+</body>
+</html>

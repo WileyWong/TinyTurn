@@ -1,0 +1,83 @@
+.svg-opt .preview-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.svg-opt .preview-pane {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fbfcfe;
+}
+
+.svg-opt .pane-head {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.svg-opt .preview-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  max-height: 420px;
+  padding: 10px;
+  overflow: auto;
+  background:
+    linear-gradient(45deg, #eef1f6 25%, transparent 25%, transparent 75%, #eef1f6 75%),
+    linear-gradient(45deg, #eef1f6 25%, #fff 25%, #fff 75%, #eef1f6 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+.svg-opt .preview-stage img {
+  max-width: 100%;
+  max-height: 400px;
+  height: auto;
+  display: block;
+  background: #fff;
+}
+
+.svg-opt .preview-stage p {
+  margin: 0;
+  padding: 16px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.svg-opt .options-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.svg-opt .status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 26px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.svg-opt .filename-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.svg-opt .filename-row label { font-size: 0.84rem; font-weight: 600; color: #334155; }
+.svg-opt .filename-row .input { flex: 1; min-width: 180px; min-height: 38px; }
+
+@media (max-width: 820px) {
+  .svg-opt .preview-split { grid-template-columns: minmax(0, 1fr); }
+}

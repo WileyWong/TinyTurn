@@ -1,0 +1,98 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+# HTML documents: always revalidate
+/
+  Cache-Control: no-cache
+
+/*.html
+  Cache-Control: no-cache
+
+/tools/image-to-svg/
+  Cache-Control: no-cache
+/tools/file-base64/
+  Cache-Control: no-cache
+/tools/image-compressor/
+  Cache-Control: no-cache
+/tools/image-color-picker/
+  Cache-Control: no-cache
+/tools/svg-optimizer/
+  Cache-Control: no-cache
+/tools/text-codec/
+  Cache-Control: no-cache
+/tools/json-formatter/
+  Cache-Control: no-cache
+/tools/timestamp/
+  Cache-Control: no-cache
+/tools/regex-tester/
+  Cache-Control: no-cache
+/tools/qr-code/
+  Cache-Control: no-cache
+
+# Internal project files (POC harness, docs): never index
+/poc/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache
+
+/docs/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache
+
+# Versioned static assets (bump ?v=N on change; vendor directories are versioned)
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/tools/*/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/tools/image-to-svg/tool.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/image-to-svg/tool.css
+  Cache-Control: public, max-age=31536000, immutable
+/tools/image-to-svg/trace.worker.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/file-base64/tool.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/file-base64/tool.css
+  Cache-Control: public, max-age=31536000, immutable
+/tools/file-base64/base64.worker.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/image-compressor/tool.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/image-compressor/tool.css
+  Cache-Control: public, max-age=31536000, immutable
+/tools/image-color-picker/tool.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/image-color-picker/tool.css
+  Cache-Control: public, max-age=31536000, immutable
+/tools/svg-optimizer/tool.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/svg-optimizer/tool.css
+  Cache-Control: public, max-age=31536000, immutable
+/tools/svg-optimizer/svgo.worker.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/text-codec/tool.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/text-codec/tool.css
+  Cache-Control: public, max-age=31536000, immutable
+/tools/json-formatter/tool.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/json-formatter/tool.css
+  Cache-Control: public, max-age=31536000, immutable
+/tools/timestamp/tool.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/timestamp/tool.css
+  Cache-Control: public, max-age=31536000, immutable
+/tools/regex-tester/tool.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/regex-tester/tool.css
+  Cache-Control: public, max-age=31536000, immutable
+/tools/regex-tester/regex.worker.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/qr-code/tool.js
+  Cache-Control: public, max-age=31536000, immutable
+/tools/qr-code/tool.css
+  Cache-Control: public, max-age=31536000, immutable

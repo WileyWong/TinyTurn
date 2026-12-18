@@ -1,0 +1,275 @@
+.picker .picker-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.picker .readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.picker .readout-swatch {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background:
+    linear-gradient(45deg, #dfe4ec 25%, transparent 25%, transparent 75%, #dfe4ec 75%),
+    linear-gradient(45deg, #dfe4ec 25%, #fff 25%, #fff 75%, #dfe4ec 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 6px 6px;
+  flex: none;
+  overflow: hidden;
+}
+
+.picker .readout-swatch > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.picker .readout-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-family: var(--mono);
+  font-size: 0.86rem;
+}
+
+.picker .readout-values span { white-space: nowrap; }
+
+.picker .hint-bar {
+  padding: 8px 12px;
+  border: 1px solid #c6d6ff;
+  border-radius: 8px;
+  background: var(--primary-050);
+  color: #17327a;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.picker .hint-touch { display: none; }
+
+@media (hover: none), (pointer: coarse) {
+  .picker .hint-mouse { display: none; }
+  .picker .hint-touch { display: inline; }
+}
+
+.picker .canvas-shell {
+  position: relative;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background:
+    linear-gradient(45deg, #eef1f6 25%, transparent 25%, transparent 75%, #eef1f6 75%),
+    linear-gradient(45deg, #eef1f6 25%, #fff 25%, #fff 75%, #eef1f6 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+  touch-action: none;
+  overscroll-behavior: contain;
+  overflow: hidden;
+  user-select: none;
+}
+
+.picker .picker-canvas {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  max-height: 66vh;
+  width: auto;
+  height: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.picker .picker-canvas.is-paused { cursor: default; }
+
+.picker .crosshair {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.picker .crosshair::before,
+.picker .crosshair::after {
+  content: "";
+  position: absolute;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75);
+}
+
+.picker .crosshair::before {
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+.picker .crosshair::after {
+  top: 50%;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  transform: translateY(-50%);
+}
+
+.picker .magnifier {
+  position: absolute;
+  z-index: 4;
+  width: 130px;
+  height: 130px;
+  padding: 1px;
+  background: #fff;
+  border: 1px solid #94a3b8;
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.picker .magnifier canvas {
+  width: 128px;
+  height: 128px;
+  display: block;
+}
+
+.picker .magnifier.is-fixed {
+  top: 12px;
+  left: 12px;
+}
+
+.picker .palette-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.picker .palette-head h2 { margin: 0; }
+
+.picker .palette-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picker .palette-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 116px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.picker .swatch-btn {
+  width: 100%;
+  height: 48px;
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 0;
+  background-image:
+    linear-gradient(45deg, #dfe4ec 25%, transparent 25%, transparent 75%, #dfe4ec 75%),
+    linear-gradient(45deg, #dfe4ec 25%, #fff 25%, #fff 75%, #dfe4ec 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 5px 5px;
+  overflow: hidden;
+}
+
+.picker .swatch-btn > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.picker .swatch-code {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.picker .swatch-sub {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.picker .swatch-copy-all {
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0;
+  min-height: 28px;
+  text-align: left;
+  text-decoration: underline;
+}
+
+.picker .palette-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.picker .palette-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.picker .manual-color {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.picker .manual-color label { font-size: 0.84rem; font-weight: 600; }
+.picker .manual-color .input { max-width: 170px; min-height: 38px; }
+
+.picker .downsample-note {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  color: var(--warn);
+}
+
+@media (max-width: 640px) {
+  .picker .palette-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .picker .palette-item { flex: 0 0 116px; }
+  .picker .magnifier { width: 114px; height: 114px; }
+  .picker .magnifier canvas { width: 112px; height: 112px; }
+  .picker .readout-swatch { width: 38px; height: 38px; }
+}

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Compressor — Compress JPG, PNG &amp; WebP Online Free</title>
+<meta name="description" content="Compress and convert PNG, JPG and WebP images in your browser. Adjust quality, resize, compare before/after sizes, and download files or a ZIP. No upload, no sign-up.">
+<link rel="canonical" href="/tools/image-compressor/">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Image Compressor — Free &amp; Private">
+<meta property="og:description" content="Compress JPG, PNG and WebP images locally in your browser and download the results.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css?v=1">
+<link rel="stylesheet" href="/assets/css/layout.css?v=1">
+<link rel="stylesheet" href="./tool.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Image Compressor","applicationCategory":"MultimediaApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Compress and convert PNG, JPG and WebP images entirely in your browser."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"/"},{"@type":"ListItem","position":2,"name":"Image Compressor","item":"/tools/image-compressor/"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are my images uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Images are decoded, resized and re-encoded entirely in your browser. Nothing is uploaded to a server."}},{"@type":"Question","name":"Does converting PNG to JPEG lose transparency?","acceptedAnswer":{"@type":"Answer","text":"Yes. JPEG does not support transparency, so transparent areas are filled with the selected background color, white by default."}},{"@type":"Question","name":"Why is my PNG larger after compression?","acceptedAnswer":{"@type":"Answer","text":"PNG is a lossless format and the quality slider does not apply. Re-encoding a PNG can produce a similar or larger file. Use JPEG or WebP when you want smaller files."}},{"@type":"Question","name":"Can I compress many images at once?","acceptedAnswer":{"@type":"Answer","text":"Yes. Select multiple files or drag them together, then download them individually or as one ZIP archive."}}]}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container compressor">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Image Compressor</span>
+  </nav>
+  <div class="tool-hero">
+    <h1>Image Compressor &amp; Format Converter</h1>
+    <p class="lead">Compress JPG, PNG and WebP images, convert between formats, resize large photos and compare file sizes before downloading — all locally in your browser.</p>
+    <p class="privacy-note">All processing happens in your browser. Your files are never uploaded.</p>
+  </div>
+
+  <div class="tool-shell">
+    <aside class="tool-side" aria-label="Compression settings">
+      <section class="panel">
+        <h2 class="section-title">Output settings</h2>
+        <div class="field">
+          <label for="formatSelect">Output format</label>
+          <select id="formatSelect" class="select">
+            <option value="jpeg">JPEG (.jpg)</option>
+            <option value="webp">WebP (.webp)</option>
+            <option value="png">PNG (.png)</option>
+          </select>
+          <p id="webpHint" class="format-note hidden">WebP encoding is not available in this browser, so JPEG and PNG are offered instead.</p>
+        </div>
+        <div class="field" id="qualityField">
+          <label for="quality">Quality</label>
+          <div class="range-row">
+            <input id="quality" type="range" min="10" max="100" step="1" value="80">
+            <output id="qualityVal" class="range-value" for="quality">80</output>
+          </div>
+          <p class="field-hint" id="qualityHint">Higher quality means larger files.</p>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="maxWidth">Max width (px)</label>
+            <input id="maxWidth" class="input" type="number" min="1" max="12000" inputmode="numeric" placeholder="Original">
+          </div>
+          <div class="field">
+            <label for="maxHeight">Max height (px)</label>
+            <input id="maxHeight" class="input" type="number" min="1" max="12000" inputmode="numeric" placeholder="Original">
+          </div>
+        </div>
+        <p class="field-hint">Leave blank to keep the original size. Images are scaled proportionally to fit these limits.</p>
+        <div class="field mt-10" id="bgField">
+          <label for="bgColor">Background color for transparent areas (JPEG)</label>
+          <input id="bgColor" class="input" type="color" value="#ffffff">
+          <p class="field-hint">JPEG does not support transparency. Transparent pixels are filled with this color.</p>
+        </div>
+        <div class="btn-row mt-10">
+          <button id="compressBtn" type="button" class="btn btn-primary btn-block" disabled>Compress images</button>
+        </div>
+        <p class="field-hint mt-6">Large batches are processed one file at a time to keep memory usage low.</p>
+      </section>
+    </aside>
+
+    <section class="tool-main">
+      <div class="panel">
+        <h2 class="section-title">1. Choose images</h2>
+        <div id="dropZone" class="dropzone" role="button" tabindex="0" aria-label="Upload images: drag and drop or click to choose">
+          <p class="dropzone-title">Drop images here, or click to choose</p>
+          <p class="dropzone-hint">PNG, JPG, WebP · multiple files allowed</p>
+          <button type="button" id="chooseBtn" class="btn btn-primary btn-sm">Choose images</button>
+          <input id="fileInput" class="sr-only" type="file" multiple accept="image/png,image/jpeg,image/webp">
+        </div>
+        <p id="limitNote" class="field-hint mt-8"></p>
+        <div id="errorBox" class="alert alert-error hidden mt-10" role="alert"></div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar mb-10">
+          <h2 class="section-title m-0">2. Results</h2>
+          <span class="toolbar-spacer"></span>
+          <button id="downloadAllBtn" type="button" class="btn btn-sm" disabled>Download all (.zip)</button>
+          <button id="clearBtn" type="button" class="btn btn-sm">Clear all</button>
+        </div>
+        <div id="summary" class="summary hidden"></div>
+        <div class="status-row mb-10" aria-live="polite">
+          <span id="spinner" class="spinner hidden" aria-hidden="true"></span>
+          <span id="statusText">Add PNG, JPG or WebP images to get started.</span>
+          <button id="cancelBtn" type="button" class="btn btn-sm btn-danger hidden">Cancel</button>
+        </div>
+        <div id="results" class="results"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="tool-content" aria-label="About this tool">
+    <article class="prose">
+      <h2>How to compress images online</h2>
+      <ol>
+        <li>Choose one or more PNG, JPG or WebP files by dragging them onto the drop area or clicking <strong>Choose images</strong>.</li>
+        <li>Pick an output format. JPEG and WebP use the quality slider; PNG is lossless and ignores it.</li>
+        <li>Optionally set a maximum width or height to resize large photos proportionally, and choose a background color for transparent areas when exporting to JPEG.</li>
+        <li>Review the before/after size for each image, then download files individually or as a single ZIP archive.</li>
+      </ol>
+
+      <h2>When to use each format</h2>
+      <p><strong>JPEG</strong> is a safe choice for photographs and works everywhere. It has no transparency support. <strong>WebP</strong> usually produces smaller files than JPEG at similar quality and keeps transparency; in browsers that cannot encode WebP, that option is hidden automatically. <strong>PNG</strong> keeps transparency and sharp edges for icons and screenshots, but because it is lossless, the quality slider does nothing and re-encoding may produce a larger file than the original.</p>
+      <p>This tool uses your browser's own image encoder. Output quality and file size can differ slightly between Chrome, Firefox and Safari, so always check the result before publishing it.</p>
+
+      <h2>Privacy and limits</h2>
+      <ul>
+        <li>Images are processed entirely on your device — no upload, no account, no watermark.</li>
+        <li>Each file can be up to 20 MB and 40 megapixels. Batch size is limited to 100 MB on desktop and 30 MB on mobile to avoid running out of memory.</li>
+        <li>Transparent areas become the chosen background color when converting to JPEG. WebP and PNG preserve transparency.</li>
+        <li>Metadata such as EXIF, color profiles and orientation tags may be removed or normalized when the image is redrawn.</li>
+      </ul>
+    </article>
+
+    <div>
+      <article class="prose faq">
+        <h2>Frequently asked questions</h2>
+        <details open>
+          <summary>Are my images uploaded to a server?</summary>
+          <p>No. The browser decodes, resizes and re-encodes your images locally. You can confirm in the Network tab that no file data is sent.</p>
+        </details>
+        <details>
+          <summary>Why is my PNG bigger after “compression”?</summary>
+          <p>PNG is a lossless format, so the quality slider has no effect and re-encoding can increase the size. For smaller files, convert photos to JPEG or WebP, or reduce the dimensions.</p>
+        </details>
+        <details>
+          <summary>Does JPEG conversion lose transparency?</summary>
+          <p>Yes. Transparent pixels are filled with the background color you select (white by default). Use PNG or WebP when you need to keep transparency.</p>
+        </details>
+        <details>
+          <summary>Can I compress several images at once?</summary>
+          <p>Yes. Select multiple files and they are processed one by one. Download each result separately or use <strong>Download all (.zip)</strong>.</p>
+        </details>
+        <details>
+          <summary>Why don't I see a WebP option?</summary>
+          <p>Your browser reported that it cannot encode WebP images. In that case the option is hidden so you never get a file with the wrong format or extension.</p>
+        </details>
+      </article>
+
+      <section class="related-tools" aria-label="Related tools">
+        <h2>Related tools</h2>
+        <div class="related-grid">
+          <a href="/tools/image-to-svg/"><strong>Image to SVG</strong>Trace logos, line art and stamps into vectors.</a>
+          <a href="/tools/image-color-picker/"><strong>Image Color Picker</strong>Pick exact colors from any image.</a>
+          <a href="/tools/file-base64/"><strong>File to Base64</strong>Embed compressed images into HTML or CSS.</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="/assets/js/site.js?v=1"></script>
+<script type="module" src="./tool.js?v=1"></script>
+</body>
+</html>

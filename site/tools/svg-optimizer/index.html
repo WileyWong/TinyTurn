@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG Optimizer — Minify &amp; Clean SVG Files Online Free</title>
+<meta name="description" content="Optimize and minify SVG files in your browser: remove comments, metadata and editor junk, reduce decimal precision, and preview before/after. Free, private, no upload.">
+<link rel="canonical" href="/tools/svg-optimizer/">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="SVG Optimizer — Free &amp; Private">
+<meta property="og:description" content="Clean, minify and compress SVG files locally in your browser with before/after preview.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css?v=1">
+<link rel="stylesheet" href="/assets/css/layout.css?v=1">
+<link rel="stylesheet" href="./tool.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"SVG Optimizer","applicationCategory":"DeveloperApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Optimize and minify SVG files by removing comments, metadata, editor data and excess precision, entirely in your browser."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"/"},{"@type":"ListItem","position":2,"name":"SVG Optimizer","item":"/tools/svg-optimizer/"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the SVG optimizer free?","acceptedAnswer":{"@type":"Answer","text":"Yes. There is no account, watermark or usage limit."}},{"@type":"Question","name":"Are my SVG files uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Optimization runs in a background worker in your browser. Your SVG source never leaves your device."}},{"@type":"Question","name":"Will optimizing change how my SVG looks?","acceptedAnswer":{"@type":"Answer","text":"The default safe settings are designed to preserve appearance. The page shows a before/after preview so you can verify. Advanced options such as merging paths can change rendering in unusual files."}},{"@type":"Question","name":"Why does the optimizer remove IDs?","acceptedAnswer":{"@type":"Answer","text":"Editor-exported SVGs often contain unused IDs and metadata. Unused IDs are removed to save space; IDs that are referenced by styles, markers or filters are preserved."}}]}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container svg-opt">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">SVG Optimizer</span>
+  </nav>
+  <div class="tool-hero">
+    <h1>SVG Optimizer</h1>
+    <p class="lead">Clean up and shrink SVG files exported from Illustrator, Figma or Inkscape. Remove comments, metadata and editor junk, reduce numeric precision, and compare the before/after preview — all in your browser.</p>
+    <p class="privacy-note">All processing happens in your browser. Your files are never uploaded.</p>
+  </div>
+
+  <div class="tool-shell">
+    <aside class="tool-side" aria-label="Optimization settings">
+      <section class="panel">
+        <h2 class="section-title">Settings</h2>
+        <div class="field">
+          <label for="precision">Decimal precision</label>
+          <div class="range-row">
+            <input id="precision" type="range" min="0" max="4" step="1" value="3">
+            <output id="precisionVal" class="range-value" for="precision">3</output>
+          </div>
+          <p class="field-hint">Lower values make smaller files. 3 decimal places is usually visually identical; 1–2 works for large icons.</p>
+        </div>
+        <label class="checkbox-row">
+          <input id="removeDefaultAttrs" type="checkbox" checked>
+          <span>Remove default attributes</span>
+        </label>
+        <label class="checkbox-row">
+          <input id="mergePaths" type="checkbox">
+          <span>Merge multiple paths</span>
+        </label>
+        <p class="field-hint">Merging paths can change rendering in SVGs that rely on markers, clipping or mixed opacities. Leave it off unless you need the extra savings.</p>
+        <div class="btn-row mt-10">
+          <button id="optimizeBtn" type="button" class="btn btn-primary btn-block" disabled>Optimize SVG</button>
+        </div>
+        <div class="btn-row mt-6">
+          <button id="resetBtn" type="button" class="btn btn-sm">Clear / Reset</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="tool-main">
+      <div class="panel">
+        <h2 class="section-title">1. Input SVG</h2>
+        <div id="dropZone" class="dropzone" role="button" tabindex="0" aria-label="Upload SVG file: drag and drop or click to choose">
+          <p class="dropzone-title">Drop an .svg file here, or click to choose</p>
+          <p class="dropzone-hint">Or paste SVG source code below · max 2 MB</p>
+          <button type="button" id="chooseBtn" class="btn btn-primary btn-sm">Choose SVG file</button>
+          <input id="fileInput" class="sr-only" type="file" accept=".svg,image/svg+xml">
+        </div>
+        <p id="fileMeta" class="file-meta" aria-live="polite"></p>
+        <div class="field mt-10">
+          <label for="svgInput">SVG source</label>
+          <textarea id="svgInput" class="textarea" rows="7" spellcheck="false" placeholder="Paste &lt;svg ...&gt;...&lt;/svg&gt; here"></textarea>
+          <p class="field-hint">Click <strong>Optimize SVG</strong> after pasting or editing the source.</p>
+        </div>
+        <div class="toolbar">
+          <button id="sampleBtn" type="button" class="btn btn-sm">Load sample</button>
+          <button id="clearInputBtn" type="button" class="btn btn-sm">Clear input</button>
+        </div>
+        <div id="errorBox" class="alert alert-error hidden mt-10" role="alert"></div>
+      </div>
+
+      <div class="panel">
+        <div class="status-row mb-10" aria-live="polite">
+          <span id="spinner" class="spinner hidden" aria-hidden="true"></span>
+          <span id="statusText">Upload or paste an SVG to begin.</span>
+          <button id="cancelBtn" type="button" class="btn btn-sm btn-danger hidden">Cancel</button>
+        </div>
+        <h2 class="section-title">2. Before / after preview</h2>
+        <div class="preview-split mb-12">
+          <div class="preview-pane">
+            <div class="pane-head">Original</div>
+            <div class="preview-stage">
+              <p id="originalPlaceholder">No SVG yet.</p>
+              <img id="originalImg" alt="Original SVG preview" class="hidden">
+            </div>
+          </div>
+          <div class="preview-pane">
+            <div class="pane-head">Optimized</div>
+            <div class="preview-stage">
+              <p id="optimizedPlaceholder">Optimized preview will appear here.</p>
+              <img id="optimizedImg" alt="Optimized SVG preview" class="hidden">
+            </div>
+          </div>
+        </div>
+
+        <h2 class="section-title">3. Result</h2>
+        <dl class="stat-grid mb-12">
+          <div class="stat"><dt>Before</dt><dd id="statBefore">—</dd></div>
+          <div class="stat"><dt>After</dt><dd id="statAfter">—</dd></div>
+          <div class="stat"><dt>Saved</dt><dd id="statSaved">—</dd></div>
+        </dl>
+        <div class="filename-row">
+          <label for="filenameInput">File name</label>
+          <input id="filenameInput" class="input" type="text" value="optimized.svg" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="toolbar">
+          <button id="downloadBtn" type="button" class="btn btn-primary" disabled>Download SVG</button>
+          <button id="copyBtn" type="button" class="btn" disabled>Copy SVG code</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="tool-content" aria-label="About this tool">
+    <article class="prose">
+      <h2>How to optimize an SVG</h2>
+      <ol>
+        <li>Upload an <code>.svg</code> file or paste SVG source code into the box.</li>
+        <li>Choose a decimal precision (0–4). The default of 3 removes excessive digits while keeping shapes visually identical.</li>
+        <li>Click <strong>Optimize SVG</strong>. Removing metadata, comments, editor leftovers, unused IDs and hidden elements happens in a background worker.</li>
+        <li>Check the before/after preview, then download the optimized file or copy the SVG code.</li>
+      </ol>
+
+      <h2>What the optimizer removes</h2>
+      <p>Files exported from vector editors are often full of data that browsers never need: XML comments, generator metadata, Adobe or Inkscape namespaces, unused definitions, empty groups, redundant attributes and path coordinates with six or more decimal places. This tool runs SVGO with a safe default preset, reduces numeric precision, converts path data to shorter forms and cleans up IDs that nothing references. Typical icons and logos shrink by 20–70% with no visible change.</p>
+      <p>The preview renders both versions as images, so scripts inside an uploaded SVG are never executed in the page. Everything stays on your device — the SVG is never uploaded.</p>
+
+      <h2>Limitations and advanced options</h2>
+      <ul>
+        <li>Animated SVGs (SMIL, CSS animations) may be simplified; check the preview carefully.</li>
+        <li>“Merge multiple paths” can alter files that rely on markers, clipping paths or per-path opacity. It is off by default.</li>
+        <li>Some optimizations can slightly change anti-aliasing or subpixel positions. Use the preview to confirm.</li>
+        <li>Input is limited to 2 MB of SVG text. Files above that are usually better handled by exporting a simpler asset.</li>
+      </ul>
+    </article>
+
+    <div>
+      <article class="prose faq">
+        <h2>Frequently asked questions</h2>
+        <details open>
+          <summary>Are my SVG files uploaded to a server?</summary>
+          <p>No. The optimization runs in a Web Worker inside your browser. Nothing is sent over the network, so your source stays private.</p>
+        </details>
+        <details>
+          <summary>Is it safe to optimize an SVG that contains scripts?</summary>
+          <p>Previewing renders the SVG as an image, which does not execute scripts. However, if your SVG contains scripts or event handlers, consider whether you want them in the final file — optimization usually keeps or strips them depending on the plugin; inspect the output before publishing.</p>
+        </details>
+        <details>
+          <summary>Will the optimized SVG look identical?</summary>
+          <p>With the default settings, almost always. Compare the two previews. If something changes visibly, raise the decimal precision or disable the advanced options.</p>
+        </details>
+        <details>
+          <summary>What precision should I choose?</summary>
+          <p>3 decimal places is a good default. Use 1 or 2 for large illustrations rendered at small sizes to reduce file size further; use 4 for detailed technical drawings.</p>
+        </details>
+      </article>
+
+      <section class="related-tools" aria-label="Related tools">
+        <h2>Related tools</h2>
+        <div class="related-grid">
+          <a href="/tools/image-to-svg/"><strong>Image to SVG</strong>Trace a bitmap image into SVG paths.</a>
+          <a href="/tools/image-compressor/"><strong>Image Compressor</strong>Compress raster images locally.</a>
+          <a href="/tools/image-color-picker/"><strong>Image Color Picker</strong>Pick and export colors from images.</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="/assets/js/site.js?v=1"></script>
+<script type="module" src="./tool.js?v=1"></script>
+</body>
+</html>

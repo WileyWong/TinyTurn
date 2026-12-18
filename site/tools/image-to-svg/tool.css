@@ -1,0 +1,151 @@
+.svg-tool .preview-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.svg-tool .preview-pane {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fbfcfe;
+  overflow: hidden;
+}
+
+.svg-tool .pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.svg-tool .preview-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  max-height: 460px;
+  padding: 10px;
+  overflow: auto;
+  background:
+    linear-gradient(45deg, #eef1f6 25%, transparent 25%, transparent 75%, #eef1f6 75%),
+    linear-gradient(45deg, #eef1f6 25%, #fff 25%, #fff 75%, #eef1f6 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+.svg-tool .preview-stage img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  background: #fff;
+}
+
+.svg-tool .preview-stage .img-checker-note {
+  font-size: 0.82rem;
+  color: var(--muted);
+  padding: 20px;
+  text-align: center;
+}
+
+.svg-tool .compare-toggle {
+  display: none;
+  gap: 6px;
+}
+
+.svg-tool .compare-toggle .btn[aria-pressed="true"] {
+  background: var(--primary-050);
+  border-color: #9db5f5;
+  color: #1740a8;
+}
+
+.svg-tool .preview-split.single-original .pane-result { display: none; }
+.svg-tool .preview-split.single-result .pane-original { display: none; }
+
+.svg-tool .preset-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.svg-tool .preset-btn {
+  justify-content: center;
+  text-align: center;
+  padding-inline: 8px;
+}
+
+.svg-tool .preset-btn.is-active {
+  border-color: var(--primary);
+  background: var(--primary-050);
+  color: #1740a8;
+}
+
+.svg-tool .status-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 28px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.svg-tool .export-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.svg-tool .export-row .label {
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.svg-tool .filename-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.svg-tool .filename-row label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.svg-tool .filename-row .input {
+  flex: 1;
+  min-width: 180px;
+  min-height: 38px;
+}
+
+.tools-mode-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: -4px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 900px) {
+  .svg-tool .preview-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .svg-tool .compare-toggle {
+    display: inline-flex;
+  }
+  .svg-tool .preview-stage {
+    min-height: 200px;
+    max-height: 340px;
+  }
+}

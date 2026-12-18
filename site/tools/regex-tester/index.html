@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regex Tester — Test Regular Expressions with Live Highlighting</title>
+<meta name="description" content="Test JavaScript regular expressions online with live match highlighting, capture groups, named groups, flags and a built-in timeout that stops catastrophic backtracking. Free and private.">
+<link rel="canonical" href="/tools/regex-tester/">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Regex Tester — Free &amp; Safe">
+<meta property="og:description" content="Test regular expressions with live highlighting, capture groups and a 1-second backtracking guard.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css?v=1">
+<link rel="stylesheet" href="/assets/css/layout.css?v=1">
+<link rel="stylesheet" href="./tool.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Regex Tester","applicationCategory":"DeveloperApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript and Web Workers","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Test JavaScript regular expressions with live highlighting, capture groups and a timeout guard against catastrophic backtracking."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"/"},{"@type":"ListItem","position":2,"name":"Regex Tester","item":"/tools/regex-tester/"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which regex flavor is supported?","acceptedAnswer":{"@type":"Answer","text":"It uses the browser's JavaScript RegExp engine, which follows ECMAScript regular expression syntax, including named capture groups and lookbehind in modern browsers."}},{"@type":"Question","name":"What happens if my regex hangs?","acceptedAnswer":{"@type":"Answer","text":"Matching runs in a Web Worker with a one-second timeout. If the expression takes longer, the worker is terminated and you get a message instead of a frozen page."}},{"@type":"Question","name":"What do the flags mean?","acceptedAnswer":{"@type":"Answer","text":"g finds all matches, i ignores case, m makes ^ and $ match line boundaries, s lets dot match newlines, u enables Unicode mode, and y makes the match sticky from lastIndex."}},{"@type":"Question","name":"Is my test text sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Pattern matching runs locally in a Web Worker in your browser."}}]}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container regex-tool">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Regex Tester</span>
+  </nav>
+  <div class="tool-hero">
+    <h1>Regex Tester</h1>
+    <p class="lead">Test JavaScript regular expressions as you type. See every match highlighted in your test text, inspect numbered and named capture groups, toggle flags, and stay safe from catastrophic backtracking thanks to a one-second timeout.</p>
+    <p class="privacy-note">All processing happens in your browser. Your files are never uploaded.</p>
+  </div>
+
+  <section class="panel">
+    <div class="pattern-row">
+      <div class="pattern-box">
+        <span class="pattern-slash" aria-hidden="true">/</span>
+        <label class="sr-only" for="regexPattern">Regular expression pattern</label>
+        <input id="regexPattern" class="input" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}">
+        <span class="pattern-slash" aria-hidden="true">/</span>
+      </div>
+      <button id="clearBtn" type="button" class="btn btn-sm">Clear</button>
+      <button id="sampleBtn" type="button" class="btn btn-sm">Load example</button>
+    </div>
+
+    <fieldset class="flags">
+      <legend>Flags</legend>
+      <label class="flag-option"><input type="checkbox" class="flag" value="g" checked> g <span>global</span></label>
+      <label class="flag-option"><input type="checkbox" class="flag" value="i"> i <span>ignore case</span></label>
+      <label class="flag-option"><input type="checkbox" class="flag" value="m"> m <span>multiline</span></label>
+      <label class="flag-option"><input type="checkbox" class="flag" value="s"> s <span>dotAll</span></label>
+      <label class="flag-option"><input type="checkbox" class="flag" value="u"> u <span>unicode</span></label>
+      <label class="flag-option"><input type="checkbox" class="flag" value="y"> y <span>sticky</span></label>
+    </fieldset>
+
+    <div id="regexError" class="alert alert-error hidden" role="alert"></div>
+
+    <div class="regex-grid">
+      <div>
+        <label class="field-label" for="regexText">Test text</label>
+        <textarea id="regexText" class="textarea mt-6" rows="10" spellcheck="false" placeholder="Paste or type the text you want to test against the pattern…"></textarea>
+      </div>
+      <div>
+        <div class="field-label">Highlighted matches</div>
+        <pre id="highlightBox" class="highlight-box mt-6" aria-live="polite"><span class="placeholder">Matches will be highlighted here.</span></pre>
+        <p id="listNote" class="note-text hidden"></p>
+      </div>
+    </div>
+
+    <div class="status-row mt-10" aria-live="polite">
+      <span id="statusText">Enter a pattern and test text to begin.</span>
+    </div>
+    <p id="statsLine" class="stats-line"></p>
+
+    <h2 class="section-title">Matches &amp; capture groups</h2>
+    <ul id="matchList" class="match-list"></ul>
+
+    <h2 class="section-title mt-12">Common regex cheat sheet</h2>
+    <div class="cheatsheet">
+      <button type="button" class="btn btn-sm cheat-btn" data-pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}" data-flags="gi">Email</button>
+      <button type="button" class="btn btn-sm cheat-btn" data-pattern="https?:\/\/[^\s<>'\&quot;]+" data-flags="gi">URL</button>
+      <button type="button" class="btn btn-sm cheat-btn" data-pattern="\b\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])\b" data-flags="g">Date YYYY-MM-DD</button>
+      <button type="button" class="btn btn-sm cheat-btn" data-pattern="\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b" data-flags="g">IPv4 address</button>
+      <button type="button" class="btn btn-sm cheat-btn" data-pattern="#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b" data-flags="g">Hex color</button>
+      <button type="button" class="btn btn-sm cheat-btn" data-pattern="\+[1-9]\d{1,14}\b" data-flags="g">Phone (E.164)</button>
+      <button type="button" class="btn btn-sm cheat-btn" data-pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" data-flags="g">UUID</button>
+      <button type="button" class="btn btn-sm cheat-btn" data-pattern="^\s+|\s+$" data-flags="gm">Leading/trailing spaces</button>
+    </div>
+  </section>
+
+  <section class="tool-content" aria-label="About this tool">
+    <article class="prose">
+      <h2>How to test a regular expression</h2>
+      <ol>
+        <li>Type or paste your pattern in the box between the slashes, then tick the flags you need (g, i, m, s, u, y).</li>
+        <li>Enter or paste test text below. Matches are highlighted and listed with their index, matched value and capture groups.</li>
+        <li>Use the cheat sheet to load common patterns for emails, URLs, dates, IPv4 addresses, hex colors, phone numbers and UUIDs — then adjust them to your needs.</li>
+        <li>Click <strong>Clear</strong> to start over. Matching runs in a Web Worker with a one-second timeout, so a bad expression cannot freeze the page.</li>
+      </ol>
+
+      <h2>Features that help during debugging</h2>
+      <p>Numbered groups such as <code>(group)</code> and named groups such as <code>(?&lt;year&gt;\d{4})</code> are shown for every match, including undefined optional groups. Zero-width matches are handled safely without looping forever, and results are capped at 1,000 matches so huge inputs stay responsive. Test text is limited to 200 KB.</p>
+      <p>This tool uses your browser's native JavaScript <code>RegExp</code> engine, so it matches the same syntax you will use in JavaScript, TypeScript, Node.js and browser code. Lookahead, lookbehind and named capture groups follow your browser's ECMAScript support. For the syntax of PCRE, Python or Java, be aware that some constructs differ.</p>
+
+      <h2>Safety and privacy</h2>
+      <ul>
+        <li>Expressions that cause catastrophic backtracking are terminated after one second with an explanation and a suggestion to simplify the pattern.</li>
+        <li>Everything runs locally in your browser — neither patterns nor test text are uploaded or logged.</li>
+        <li>The highlight preview renders the first 30,000 characters when the text is very large, while the match list still reflects all matches found (up to 1,000).</li>
+      </ul>
+    </article>
+
+    <div>
+      <article class="prose faq">
+        <h2>Frequently asked questions</h2>
+        <details open>
+          <summary>Why does my regular expression time out?</summary>
+          <p>Patterns with nested quantifiers such as <code>(a+)+$</code> can take exponential time on certain inputs. The tester stops them after one second instead of hanging your browser. Simplify the pattern or make it more specific.</p>
+        </details>
+        <details>
+          <summary>What are named capture groups?</summary>
+          <p>Named groups use the syntax <code>(?&lt;name&gt;…)</code>. When the pattern has them, each match lists the group name and its captured text separately, which is much easier to read than counting parentheses.</p>
+        </details>
+        <details>
+          <summary>Why does the sticky flag behave differently?</summary>
+          <p>With <code>y</code>, the next match must start exactly where the previous one ended. If the following character does not match, matching stops, unlike the global flag which keeps scanning.</p>
+        </details>
+        <details>
+          <summary>Is my test text private?</summary>
+          <p>Yes. Matching happens in a background worker inside your browser. Nothing is sent over the network.</p>
+        </details>
+      </article>
+
+      <section class="related-tools" aria-label="Related tools">
+        <h2>Related tools</h2>
+        <div class="related-grid">
+          <a href="/tools/json-formatter/"><strong>JSON Formatter</strong>Format, validate and minify JSON.</a>
+          <a href="/tools/text-codec/"><strong>Text Codec</strong>Base64, URL and HTML entity tools.</a>
+          <a href="/tools/timestamp/"><strong>Timestamp Converter</strong>Unix time and time zone conversion.</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="/assets/js/site.js?v=1"></script>
+<script type="module" src="./tool.js?v=1"></script>
+</body>
+</html>

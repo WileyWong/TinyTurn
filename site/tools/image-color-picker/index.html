@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Color Picker — Pick HEX, RGB &amp; HSL Colors from Images Online</title>
+<meta name="description" content="Pick exact colors from any image with a precision magnifier. Read HEX, RGB and HSL values, lock colors into a palette, and export JSON, CSS variables or Tailwind colors. Runs in your browser.">
+<link rel="canonical" href="/tools/image-color-picker/">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Image Color Picker — Free &amp; Private">
+<meta property="og:description" content="Pick colors from images with a magnifier and export a palette — locally in your browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css?v=1">
+<link rel="stylesheet" href="/assets/css/layout.css?v=1">
+<link rel="stylesheet" href="./tool.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Image Color Picker","applicationCategory":"DesignApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Pick colors from images with a precision magnifier and export palettes as JSON, CSS variables or Tailwind colors."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"/"},{"@type":"ListItem","position":2,"name":"Image Color Picker","item":"/tools/image-color-picker/"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the image color picker free?","acceptedAnswer":{"@type":"Answer","text":"Yes. There is no account, watermark or limit on how many colors you pick."}},{"@type":"Question","name":"Are my images uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The image is drawn to a canvas in your browser and colors are read locally. Nothing leaves your device."}},{"@type":"Question","name":"Can I pick colors on a phone?","acceptedAnswer":{"@type":"Answer","text":"Yes. Press and drag a finger on the image to inspect colors. A magnifier stays fixed near the top of the image so your finger does not cover it, and releasing locks the color into the palette."}},{"@type":"Question","name":"What export formats are available?","acceptedAnswer":{"@type":"Answer","text":"You can export the palette as JSON, CSS custom properties, or a Tailwind CSS colors object, and copy each color as HEX, RGB or HSL."}}]}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container picker">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Image Color Picker</span>
+  </nav>
+  <div class="tool-hero">
+    <h1>Image Color Picker</h1>
+    <p class="lead">Hover or drag over any image to read the exact pixel color as HEX, RGB and HSL. Click or release to lock colors into a palette, extract dominant colors automatically, and export your palette as JSON, CSS variables or Tailwind colors.</p>
+    <p class="privacy-note">All processing happens in your browser. Your files are never uploaded.</p>
+  </div>
+
+  <div class="picker-layout">
+    <section class="panel">
+      <h2 class="section-title">1. Choose an image</h2>
+      <div id="dropZone" class="dropzone" role="button" tabindex="0" aria-label="Upload image: drag and drop or click to choose">
+        <p class="dropzone-title">Drop an image here, or click to choose</p>
+        <p class="dropzone-hint">PNG, JPG, WebP, BMP, GIF (first frame) · up to 20 MB · up to 40 MP</p>
+        <button type="button" id="chooseBtn" class="btn btn-primary btn-sm">Choose image</button>
+        <input id="fileInput" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif">
+      </div>
+      <p id="fileMeta" class="file-meta" aria-live="polite"></p>
+      <p id="downsampleNote" class="downsample-note hidden"></p>
+      <div id="errorBox" class="alert alert-error hidden mt-10" role="alert"></div>
+    </section>
+
+    <section id="pickerPanel" class="panel hidden" aria-label="Color picker">
+      <div class="hint-bar mb-10" aria-live="polite">
+        <span class="hint-mouse">Move over the image to inspect a pixel, click to lock the color into the palette. Press Esc or “Exit picking” to stop.</span>
+        <span class="hint-touch">Drag your finger on the image to pick a color, release to confirm. The magnifier stays at the top so your finger will not cover it.</span>
+      </div>
+      <div class="readout mb-10">
+        <div class="readout-swatch" aria-hidden="true"><span id="readoutSwatchSpan"></span></div>
+        <div class="readout-values" aria-live="off">
+          <span id="readoutHex">HEX —</span>
+          <span id="readoutRgb">RGB —</span>
+          <span id="readoutHsl">HSL —</span>
+          <span id="readoutAlpha" class="muted"></span>
+        </div>
+        <span class="toolbar-spacer"></span>
+        <button id="pickModeBtn" type="button" class="btn btn-sm">Exit picking</button>
+      </div>
+      <div id="canvasShell" class="canvas-shell">
+        <canvas id="pickerCanvas" class="picker-canvas" aria-label="Image to pick colors from"></canvas>
+        <div id="crosshair" class="crosshair hidden" aria-hidden="true"></div>
+        <div id="magnifier" class="magnifier hidden" aria-hidden="true">
+          <canvas id="magCanvas" width="128" height="128"></canvas>
+        </div>
+      </div>
+      <p class="field-hint mt-8">Click a color swatch below to copy its HEX code. Transparent pixels use a checkerboard background and show an alpha value.</p>
+    </section>
+
+    <section class="panel" aria-label="Color palette">
+      <div class="palette-head">
+        <h2>Palette</h2>
+        <span class="toolbar-spacer"></span>
+        <button id="autoExtractBtn" type="button" class="btn btn-sm" disabled>Extract 6 main colors</button>
+        <button id="resetPaletteBtn" type="button" class="btn btn-sm" disabled>Reset palette</button>
+      </div>
+      <p id="paletteEmpty" class="palette-empty">No colors yet. Click on the image (or use “Extract 6 main colors”) to add colors here.</p>
+      <ul id="paletteList" class="palette-list"></ul>
+      <div class="palette-actions">
+        <label class="field-label" for="exportSelect">Export palette</label>
+        <select id="exportSelect" class="select select-inline">
+          <option value="json">JSON</option>
+          <option value="css">CSS variables</option>
+          <option value="tailwind">Tailwind CSS (v3 colors object)</option>
+        </select>
+        <button id="exportBtn" type="button" class="btn btn-sm" disabled>Download</button>
+        <span class="toolbar-spacer"></span>
+        <button id="resetAllBtn" type="button" class="btn btn-sm">Clear image &amp; palette</button>
+      </div>
+      <div class="manual-color">
+        <label for="manualHex">Add a color manually</label>
+        <input id="manualHex" class="input" type="text" placeholder="#1d4ed8" spellcheck="false" autocomplete="off" maxlength="9">
+        <button id="addManualColorBtn" type="button" class="btn btn-sm">Add color</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="tool-content" aria-label="About this tool">
+    <article class="prose">
+      <h2>How to pick colors from an image</h2>
+      <ol>
+        <li>Upload a PNG, JPG, WebP, BMP or GIF image by dragging it onto the drop area or clicking <strong>Choose image</strong>.</li>
+        <li>Move the mouse over the image (or drag a finger on a touch screen) to inspect the pixel under the crosshair. The magnifier shows an 8× zoomed view with a highlighted center pixel.</li>
+        <li>Click with a mouse or release your finger to lock the current color into the palette. Repeat for as many colors as you need.</li>
+        <li>Click any swatch to copy its HEX value, use “Copy all formats” for HEX/RGB/HSL together, or export the whole palette as JSON, CSS variables or Tailwind colors.</li>
+      </ol>
+
+      <h2>Built for real design work</h2>
+      <p>Instead of guessing colors from a screenshot, zoom in with the magnifier and pick the exact pixel. The live readout shows HEX, RGB and HSL values, and semitransparent pixels include an alpha value such as <code>#RRGGBBAA</code> over a checkerboard background. You can also type a HEX code manually if you already know the color you need — useful for keyboard users and for building a palette without an image.</p>
+
+      <h2>Good to know</h2>
+      <ul>
+        <li>Everything is processed locally in your browser on an HTML canvas. No image is uploaded and no external image URL is loaded, so there are no CORS issues.</li>
+        <li>Images larger than 16 megapixels or 4096 px on a side are proportionally downsampled for picking so the canvas stays within browser limits; the page tells you when this happens.</li>
+        <li>Colors are read in sRGB after the browser decodes the image. If another app uses a different color profile, values can differ by a small amount.</li>
+        <li>The mobile palette scrolls horizontally and each swatch is at least 44 px tall for comfortable tapping.</li>
+      </ul>
+    </article>
+
+    <div>
+      <article class="prose faq">
+        <h2>Frequently asked questions</h2>
+        <details open>
+          <summary>Are my images uploaded to a server?</summary>
+          <p>No. The image is decoded and drawn onto a local canvas; colors are read with <code>getImageData</code> in your browser. Nothing leaves your device.</p>
+        </details>
+        <details>
+          <summary>Does it work on phones and tablets?</summary>
+          <p>Yes. Press and drag on the image to pick colors. The magnifier is pinned to the top of the image while you drag so your finger does not hide the pixel, and releasing adds the color to the palette.</p>
+        </details>
+        <details>
+          <summary>How do I export the palette?</summary>
+          <p>Choose JSON, CSS variables or a Tailwind CSS v3 colors object from the export menu and click Download. You can also copy individual colors by clicking their swatches.</p>
+        </details>
+        <details>
+          <summary>Why is the color slightly different from my image editor?</summary>
+          <p>Browsers convert images to sRGB when drawing them onto a canvas. If your editor uses a wider gamut or a different embedded color profile, the sampled value may differ slightly.</p>
+        </details>
+        <details>
+          <summary>Why are some pixels transparent?</summary>
+          <p>PNG and WebP images can contain alpha transparency. Transparent pixels appear over a checkerboard pattern and their alpha value is included in the readout.</p>
+        </details>
+      </article>
+
+      <section class="related-tools" aria-label="Related tools">
+        <h2>Related tools</h2>
+        <div class="related-grid">
+          <a href="/tools/image-to-svg/"><strong>Image to SVG</strong>Turn logos and line art into vector files.</a>
+          <a href="/tools/image-compressor/"><strong>Image Compressor</strong>Shrink PNG, JPG and WebP images.</a>
+          <a href="/tools/svg-optimizer/"><strong>SVG Optimizer</strong>Clean and compress SVG files.</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="/assets/js/site.js?v=1"></script>
+<script type="module" src="./tool.js?v=1"></script>
+</body>
+</html>

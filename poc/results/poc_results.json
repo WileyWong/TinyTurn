@@ -1,0 +1,342 @@
+{
+  "browser": "chromium",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.7499.4 Safari/537.36",
+  "vendorSizes": [
+    {
+      "file": "vendor/vtracer/index.js",
+      "rawKB": 8.6,
+      "gzipKB": 2.8
+    },
+    {
+      "file": "vendor/vtracer/worker.js",
+      "rawKB": 16.8,
+      "gzipKB": 5.3
+    },
+    {
+      "file": "vendor/vtracer/vtracer_bg.wasm",
+      "rawKB": 232,
+      "gzipKB": 101.8
+    },
+    {
+      "file": "vendor/potrace/index.js",
+      "rawKB": 74.2,
+      "gzipKB": 30
+    },
+    {
+      "file": "vendor/imagetracer/imagetracer_v1.2.6.js",
+      "rawKB": 46,
+      "gzipKB": 11.7
+    },
+    {
+      "file": "vendor/svgo/svgo.browser.js",
+      "rawKB": 786.1,
+      "gzipKB": 190.8
+    }
+  ],
+  "t01": [
+    {
+      "engine": "potrace",
+      "sample": "lineart_1000.png",
+      "kind": "bw",
+      "width": 1000,
+      "height": 1000,
+      "ms": 28.3,
+      "svgBytes": 5572,
+      "paths": 18,
+      "hasImage": false,
+      "mae": 0.88,
+      "badRatio": 0.0085
+    },
+    {
+      "engine": "vtracer-bw",
+      "sample": "lineart_1000.png",
+      "kind": "bw",
+      "width": 1000,
+      "height": 1000,
+      "ms": 102.2,
+      "svgBytes": 13115,
+      "paths": 18,
+      "hasImage": false,
+      "mae": 1.14,
+      "badRatio": 0.0105
+    },
+    {
+      "engine": "imagetracer-bw",
+      "sample": "lineart_1000.png",
+      "kind": "bw",
+      "width": 1000,
+      "height": 1000,
+      "ms": 235.1,
+      "svgBytes": 12303,
+      "paths": 26,
+      "hasImage": false,
+      "mae": 1.89,
+      "badRatio": 0.0154
+    },
+    {
+      "engine": "potrace",
+      "sample": "seal_800.png",
+      "kind": "bw",
+      "width": 800,
+      "height": 800,
+      "ms": 6.9,
+      "svgBytes": 2968,
+      "paths": 4,
+      "hasImage": false,
+      "mae": 1.29,
+      "badRatio": 0.0129
+    },
+    {
+      "engine": "vtracer-bw",
+      "sample": "seal_800.png",
+      "kind": "bw",
+      "width": 800,
+      "height": 800,
+      "ms": 108.5,
+      "svgBytes": 16045,
+      "paths": 4,
+      "hasImage": false,
+      "mae": 1.25,
+      "badRatio": 0.0124
+    },
+    {
+      "engine": "imagetracer-bw",
+      "sample": "seal_800.png",
+      "kind": "bw",
+      "width": 800,
+      "height": 800,
+      "ms": 76.1,
+      "svgBytes": 5465,
+      "paths": 9,
+      "hasImage": false,
+      "mae": 2.44,
+      "badRatio": 0.0204
+    },
+    {
+      "engine": "potrace",
+      "sample": "signature_900x600.png",
+      "kind": "bw",
+      "width": 1000,
+      "height": 600,
+      "ms": 5.8,
+      "svgBytes": 2172,
+      "paths": 3,
+      "hasImage": false,
+      "mae": 0.53,
+      "badRatio": 0.0048
+    },
+    {
+      "engine": "vtracer-bw",
+      "sample": "signature_900x600.png",
+      "kind": "bw",
+      "width": 1000,
+      "height": 600,
+      "ms": 31.9,
+      "svgBytes": 4292,
+      "paths": 3,
+      "hasImage": false,
+      "mae": 0.85,
+      "badRatio": 0.0071
+    },
+    {
+      "engine": "imagetracer-bw",
+      "sample": "signature_900x600.png",
+      "kind": "bw",
+      "width": 1000,
+      "height": 600,
+      "ms": 61.2,
+      "svgBytes": 5288,
+      "paths": 4,
+      "hasImage": false,
+      "mae": 0.97,
+      "badRatio": 0.0073
+    },
+    {
+      "engine": "potrace",
+      "sample": "scan_1000x1300.png",
+      "kind": "bw",
+      "width": 1000,
+      "height": 1300,
+      "ms": 19.8,
+      "svgBytes": 45251,
+      "paths": 227,
+      "hasImage": false,
+      "mae": 2.34,
+      "badRatio": 0.0201
+    },
+    {
+      "engine": "vtracer-bw",
+      "sample": "scan_1000x1300.png",
+      "kind": "bw",
+      "width": 1000,
+      "height": 1300,
+      "ms": 92.6,
+      "svgBytes": 81871,
+      "paths": 207,
+      "hasImage": false,
+      "mae": 2.56,
+      "badRatio": 0.023
+    },
+    {
+      "engine": "imagetracer-bw",
+      "sample": "scan_1000x1300.png",
+      "kind": "bw",
+      "width": 1000,
+      "height": 1300,
+      "ms": 148.6,
+      "svgBytes": 109417,
+      "paths": 311,
+      "hasImage": false,
+      "mae": 3.68,
+      "badRatio": 0.0267
+    },
+    {
+      "engine": "vtracer-color",
+      "sample": "logo_1000.png",
+      "kind": "color",
+      "width": 1000,
+      "height": 1000,
+      "ms": 320.5,
+      "svgBytes": 14068,
+      "paths": 14,
+      "hasImage": false,
+      "mae": 1.05,
+      "badRatio": 0.0039
+    },
+    {
+      "engine": "imagetracer-color",
+      "sample": "logo_1000.png",
+      "kind": "color",
+      "width": 1000,
+      "height": 1000,
+      "ms": 486.7,
+      "svgBytes": 63253,
+      "paths": 143,
+      "hasImage": false,
+      "mae": 1.68,
+      "badRatio": 0.0099
+    },
+    {
+      "engine": "vtracer-color",
+      "sample": "illustration_1200x900.png",
+      "kind": "color",
+      "width": 1200,
+      "height": 900,
+      "ms": 424.1,
+      "svgBytes": 54522,
+      "paths": 33,
+      "hasImage": false,
+      "mae": 3.17,
+      "badRatio": 0.0049
+    },
+    {
+      "engine": "imagetracer-color",
+      "sample": "illustration_1200x900.png",
+      "kind": "color",
+      "width": 1200,
+      "height": 900,
+      "ms": 546.2,
+      "svgBytes": 151166,
+      "paths": 831,
+      "hasImage": false,
+      "mae": 2.3,
+      "badRatio": 0.0048
+    }
+  ],
+  "decode": {
+    "fullDecodeMs": 45.8,
+    "fullDims": [
+      4000,
+      3000
+    ],
+    "resizedDecodeMs": 103.1,
+    "resizedDims": [
+      1500,
+      1125
+    ],
+    "pixelReadMs": 1,
+    "vtracerBwMs": 196.6,
+    "vtracerBwBytes": 9570,
+    "vtracerColorMs": 562.1,
+    "vtracerColorBytes": 35084,
+    "potraceBwMs": 34.8,
+    "potraceBwBytes": 2502
+  },
+  "webp": {
+    "image/jpeg": "image/jpeg",
+    "image/webp": "image/webp",
+    "image/png": "image/png"
+  },
+  "clipboard": {
+    "supported": true,
+    "items": [
+      {
+        "kb": 256,
+        "ok": true,
+        "readBack": true,
+        "ms": 5.1
+      },
+      {
+        "kb": 512,
+        "ok": true,
+        "readBack": true,
+        "ms": 10.4
+      },
+      {
+        "kb": 1024,
+        "ok": true,
+        "readBack": true,
+        "ms": 19
+      },
+      {
+        "kb": 5120,
+        "ok": true,
+        "readBack": true,
+        "ms": 90.5
+      }
+    ]
+  },
+  "base64": {
+    "size": 31457280,
+    "ms": 225.9,
+    "base64Length": 41943040,
+    "ratio": 1.333,
+    "usedJSHeapMB": 104,
+    "totalJSHeapMB": 159.3
+  },
+  "regex": {
+    "catastrophic": {
+      "timedOut": true,
+      "termMs": 1006.6
+    },
+    "zeroWidth": {
+      "matches": 4
+    }
+  },
+  "svgo": {
+    "version": "4.1.0",
+    "items": [
+      {
+        "name": "logo",
+        "beforeBytes": 14068,
+        "afterBytes": 8853,
+        "ms": 29.5,
+        "mae": 0.01,
+        "badRatio": 0,
+        "hasScript": false,
+        "hasImage": false
+      },
+      {
+        "name": "lineart",
+        "beforeBytes": 5572,
+        "afterBytes": 4749,
+        "ms": 23.7,
+        "mae": 0,
+        "badRatio": 0,
+        "hasScript": false,
+        "hasImage": false
+      }
+    ]
+  },
+  "consoleErrors": []
+}

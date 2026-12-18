@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /poc/
+Disallow: /docs/
+
+Sitemap: https://tinyturn.pages.dev/sitemap.xml

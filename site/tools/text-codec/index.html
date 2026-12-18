@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text Encoder &amp; Decoder — Base64, URL Encode, HTML Entities Online</title>
+<meta name="description" content="Encode and decode text with Base64 (UTF-8 safe), URL encoding and HTML entities in your browser. Fast, free, private — no upload, no sign-up.">
+<link rel="canonical" href="/tools/text-codec/">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Text Encoder &amp; Decoder — Free &amp; Private">
+<meta property="og:description" content="UTF-8 safe Base64, URL encode/decode and HTML entity conversion in your browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css?v=1">
+<link rel="stylesheet" href="/assets/css/layout.css?v=1">
+<link rel="stylesheet" href="./tool.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Text Codec","applicationCategory":"DeveloperApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Encode and decode text with Base64, URL encoding and HTML entities entirely in your browser."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"/"},{"@type":"ListItem","position":2,"name":"Text Codec","item":"/tools/text-codec/"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does Base64 encoding handle Chinese and emoji?","acceptedAnswer":{"@type":"Answer","text":"Yes. Text is converted to UTF-8 bytes before Base64 encoding, and decoded back as UTF-8, so non-Latin characters and emoji survive round trips."}},{"@type":"Question","name":"What is the difference between encodeURIComponent and encodeURI?","acceptedAnswer":{"@type":"Answer","text":"encodeURIComponent escapes characters such as ? & = and /, so it is meant for individual query values. encodeURI keeps URL structure characters intact, so it is meant for a complete URL."}},{"@type":"Question","name":"Is my text uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. All encoding and decoding happens in your browser. Nothing is sent to a server."}}]}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container codec">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Text Codec</span>
+  </nav>
+  <div class="tool-hero">
+    <h1>Text Codec — Base64, URL &amp; HTML Entities</h1>
+    <p class="lead">Encode and decode text right in your browser. Convert UTF-8 text to and from Base64, encode or decode URLs with either URI standard, and convert HTML entities without uploading anything.</p>
+    <p class="privacy-note">All processing happens in your browser. Your files are never uploaded.</p>
+  </div>
+
+  <section class="panel">
+    <div class="tabs" role="tablist" aria-label="Encoding type">
+      <button type="button" class="tab" role="tab" id="tabBase64" aria-selected="true" data-tab="base64">Text ↔ Base64</button>
+      <button type="button" class="tab" role="tab" id="tabUrl" aria-selected="false" data-tab="url">URL Encode / Decode</button>
+      <button type="button" class="tab" role="tab" id="tabHtml" aria-selected="false" data-tab="html">HTML Entities</button>
+    </div>
+
+    <div class="codec-controls">
+      <div class="field">
+        <label for="tcDirection">Direction</label>
+        <select id="tcDirection" class="select"></select>
+      </div>
+      <div class="field hidden" id="tcAlgoField">
+        <label for="tcAlgo">URI function</label>
+        <select id="tcAlgo" class="select">
+          <option value="component">encodeURIComponent / decodeURIComponent</option>
+          <option value="full">encodeURI / decodeURI</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="tcError" class="alert alert-error hidden" role="alert"></div>
+
+    <div class="codec-grid">
+      <div>
+        <div class="area-label">
+          <label for="tcInput">Input</label>
+          <span id="tcInputCount" class="char-count">0 characters</span>
+        </div>
+        <textarea id="tcInput" class="textarea" rows="10" spellcheck="false" placeholder="Type or paste text here…"></textarea>
+      </div>
+      <div>
+        <div class="area-label">
+          <label for="tcOutput">Output</label>
+          <span id="tcOutputCount" class="char-count">0 characters</span>
+        </div>
+        <textarea id="tcOutput" class="output" rows="10" readonly spellcheck="false"></textarea>
+        <p id="tcTruncNote" class="output-note hidden"></p>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button id="tcCopyBtn" type="button" class="btn btn-primary btn-sm">Copy output</button>
+      <button id="tcDownloadBtn" type="button" class="btn btn-sm">Download .txt</button>
+      <button id="tcClearBtn" type="button" class="btn btn-sm">Clear</button>
+      <button id="tcSampleBtn" type="button" class="btn btn-sm">Load example</button>
+      <span class="field-hint" id="tcHint">UTF-8 safe: Chinese characters and emoji work in both directions.</span>
+    </div>
+  </section>
+
+  <section class="tool-content" aria-label="About this tool">
+    <article class="prose">
+      <h2>How to use the text codec</h2>
+      <ol>
+        <li>Pick a tab: <strong>Text ↔ Base64</strong>, <strong>URL Encode / Decode</strong>, or <strong>HTML Entities</strong>.</li>
+        <li>Choose the direction (encode or decode). For URLs, choose whether you are working with a full URL (<code>encodeURI</code>) or a single query parameter (<code>encodeURIComponent</code>).</li>
+        <li>Type or paste text into the input box. The output updates as you type.</li>
+        <li>Click <strong>Copy output</strong> to copy the result, <strong>Download .txt</strong> to save it as a file, or <strong>Clear</strong> to start over. <strong>Load example</strong> fills in a sample for the current tab.</li>
+      </ol>
+
+      <h2>What each tool does</h2>
+      <p><strong>Base64</strong> turns text into an ASCII string. Unlike the browser's built-in <code>btoa()</code>, this converter encodes UTF-8 first, so Chinese, Japanese, accented characters and emoji round-trip correctly. Invalid Base64 or byte sequences that are not valid UTF-8 produce a clear error instead of garbled output.</p>
+      <p><strong>URL encoding</strong> replaces characters that are not allowed in URLs with percent-encoded bytes. Use <code>encodeURIComponent</code> for a query value or path segment, and <code>encodeURI</code> for a complete URL where characters like <code>https://</code>, <code>?</code> and <code>&amp;</code> should stay readable. Decoding malformed percent sequences reports an error.</p>
+      <p><strong>HTML entities</strong> protect characters that have special meaning in HTML. Encoding converts <code>&amp; &lt; &gt; " '</code> to named entities and other non-ASCII characters to decimal numeric references. Decoding supports decimal and hexadecimal numeric references plus common named entities; unknown entities are left unchanged.</p>
+
+      <h2>Privacy and limits</h2>
+      <ul>
+        <li>All conversions run locally in your browser. No text is logged or uploaded.</li>
+        <li>Input is limited to 2 MB of text. Outputs over 200 KB show only a truncated preview on the page; copying and downloading always use the full content.</li>
+        <li>Clipboard copying supports up to 5 MB per copy on desktop browsers; on mobile devices the threshold is lower (256 KB) for reliability.</li>
+      </ul>
+    </article>
+
+    <div>
+      <article class="prose faq">
+        <h2>Frequently asked questions</h2>
+        <details open>
+          <summary>Does Base64 decoding handle Chinese and emoji?</summary>
+          <p>Yes. Encoding runs <code>TextEncoder</code> to get UTF-8 bytes before Base64 encoding, and decoding reverses this with <code>TextDecoder</code>, so Chinese text and emoji survive a round trip.</p>
+        </details>
+        <details>
+          <summary>Why do encodeURIComponent and encodeURI give different results?</summary>
+          <p><code>encodeURIComponent</code> escapes reserved characters like <code>?</code>, <code>&amp;</code>, <code>/</code> and <code>=</code> so a value can be placed inside a URL parameter. <code>encodeURI</code> preserves those characters because it is meant for a whole URL.</p>
+        </details>
+        <details>
+          <summary>Why does decoding show an error?</summary>
+          <p>For Base64, the input may contain invalid characters, incorrect padding or bytes that are not valid UTF-8. For URLs, a percent sign may not be followed by two hexadecimal digits. The error message tells you which case occurred.</p>
+        </details>
+        <details>
+          <summary>Is this text encoder free and private?</summary>
+          <p>Yes. There is no account or limit, and everything runs in your browser without uploading your text.</p>
+        </details>
+      </article>
+
+      <section class="related-tools" aria-label="Related tools">
+        <h2>Related tools</h2>
+        <div class="related-grid">
+          <a href="/tools/file-base64/"><strong>File ↔ Base64</strong>Encode any file as Base64 or decode it back.</a>
+          <a href="/tools/json-formatter/"><strong>JSON Formatter</strong>Validate, format, compress and sort JSON.</a>
+          <a href="/tools/timestamp/"><strong>Timestamp Converter</strong>Convert Unix timestamps and dates across time zones.</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="/assets/js/site.js?v=1"></script>
+<script type="module" src="./tool.js?v=1"></script>
+</body>
+</html>

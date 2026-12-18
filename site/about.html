@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — TinyTurn</title>
+<meta name="description" content="About TinyTurn: free browser-based tools that run locally on your device. Learn how the tools work, their limits and licensing.">
+<link rel="canonical" href="/about.html">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css?v=1">
+<link rel="stylesheet" href="/assets/css/layout.css?v=1">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">About</span>
+    </nav>
+    <article class="card page-narrow mt-10">
+      <h1>About TinyTurn</h1>
+      <p>TinyTurn is a collection of small, focused online tools for images, files and everyday developer tasks. Each tool runs completely in your browser: images are decoded and encoded on your device, text is processed locally, and files are never uploaded to a server.</p>
+
+      <h2>How it works</h2>
+      <p>The site is a set of static pages with no backend and no database. Each tool lives in its own directory and loads only the code it needs — for example, image tracing loads a WebAssembly tracing engine only when you open that tool, and SVG optimization loads SVGO inside a background worker.</p>
+      <ul>
+        <li>No account and no sign-up.</li>
+        <li>No uploads, no queue and no server-side storage.</li>
+        <li>Clear limits that are shown on each tool page.</li>
+        <li>Readable error messages instead of silent failures.</li>
+      </ul>
+
+      <h2>Privacy</h2>
+      <p>Because processing is local, there is nothing for us to collect from your files. Read the <a href="/privacy.html">privacy policy</a> for details about the site and its third-party components.</p>
+
+      <h2 id="source">Source code and licensing</h2>
+      <p>This project is free software. Because the black-and-white image tracer uses Potrace (GPLv2), the site's source code is released under the <strong>GNU General Public License v2.0</strong>. You are free to use, study, share and modify it under the terms of that license. The source repository is linked in the footer when configured for a deployment, and a copy of the license is included in the project root as <code>LICENSE</code>.</p>
+      <p>Third-party components:</p>
+      <ul>
+        <li><strong>Potrace</strong> via <code>esm-potrace-wasm</code> 0.5.1 — GPLv2 (license included in <code>site/tools/image-to-svg/vendor/potrace-0.5.1/LICENSE</code>)</li>
+        <li><strong>VTracer</strong> / <code>vtracer-browser</code> 0.0.3 — MIT (license included in its vendor directory)</li>
+        <li><strong>SVGO</strong> 4.1.0 — MIT</li>
+        <li><strong>JSZip</strong> 3.10.2 — MIT</li>
+        <li><strong>qrcode-generator</strong> 2.0.4 — MIT, © Kazuhiko Arase</li>
+      </ul>
+      <p>Full notices are kept in <code>THIRD_PARTY_LICENSES.md</code> at the project root.</p>
+
+      <h2>Contact</h2>
+      <p>Questions, bug reports and suggestions are welcome — see the <a href="/contact.html">contact page</a>.</p>
+    </article>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="/assets/js/site.js?v=1"></script>
+</body>
+</html>

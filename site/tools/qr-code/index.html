@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Code Generator — Create Free QR Codes (PNG &amp; SVG) Online</title>
+<meta name="description" content="Generate QR codes for URLs, text and more. Customize size, colors, margin and error correction, optionally add a logo, and download PNG or pure vector SVG. Runs in your browser.">
+<link rel="canonical" href="/tools/qr-code/">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="QR Code Generator — Free &amp; Private">
+<meta property="og:description" content="Create QR codes with custom colors and download PNG or SVG — locally in your browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css?v=1">
+<link rel="stylesheet" href="/assets/css/layout.css?v=1">
+<link rel="stylesheet" href="./tool.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"QR Code Generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Generate QR codes with custom size, colors, error correction and optional logo, and download PNG or SVG entirely in your browser."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"/"},{"@type":"ListItem","position":2,"name":"QR Code Generator","item":"/tools/qr-code/"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the QR code generator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. There is no account, watermark, expiry date or usage limit."}},{"@type":"Question","name":"Do my QR codes expire?","acceptedAnswer":{"@type":"Answer","text":"No. The generated QR code encodes your text or URL directly, with no redirect service, so it keeps working as long as the destination exists."}},{"@type":"Question","name":"Are the downloaded SVGs vector files?","acceptedAnswer":{"@type":"Answer","text":"Yes. Without a logo, the SVG contains only a path for the QR modules plus a background rectangle, so it scales to any size. If you add a logo, the logo is embedded as an image while the QR pattern remains vector."}},{"@type":"Question","name":"Does a QR code with a logo still scan?","acceptedAnswer":{"@type":"Answer","text":"A logo reduces error tolerance. This tool forces error correction level H and keeps the logo small with a white border, but always test the code with your phone before printing or publishing."}}]}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container qr-tool">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">QR Code Generator</span>
+  </nav>
+  <div class="tool-hero">
+    <h1>QR Code Generator</h1>
+    <p class="lead">Create a QR code for a URL, text or any short message. Customize the size, colors, quiet zone and error correction, optionally center a logo, and download a crisp PNG or a true vector SVG. Everything is generated in your browser.</p>
+    <p class="privacy-note">All processing happens in your browser. Your files are never uploaded.</p>
+  </div>
+
+  <div class="tool-shell">
+    <aside class="tool-side" aria-label="QR code settings">
+      <section class="panel">
+        <h2 class="section-title">Content</h2>
+        <div class="field">
+          <label for="qrText">Text or URL</label>
+          <textarea id="qrText" class="textarea" rows="4" spellcheck="false" placeholder="https://example.com"></textarea>
+          <p class="field-hint">The QR code encodes this content directly — no redirect service and no expiry.</p>
+        </div>
+
+        <h2 class="section-title">Options</h2>
+        <div class="field">
+          <label for="ecLevel">Error correction</label>
+          <select id="ecLevel" class="select">
+            <option value="L">L — low (7%)</option>
+            <option value="M" selected>M — medium (15%)</option>
+            <option value="Q">Q — quartile (25%)</option>
+            <option value="H">H — high (30%)</option>
+          </select>
+        </div>
+        <div class="color-row">
+          <div class="field">
+            <label for="fgColor">Foreground</label>
+            <input id="fgColor" type="color" value="#000000">
+          </div>
+          <div class="field">
+            <label for="bgColor">Background</label>
+            <input id="bgColor" type="color" value="#ffffff">
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="margin">Margin (modules)</label>
+            <input id="margin" class="input" type="number" min="0" max="16" step="1" value="4">
+          </div>
+          <div class="field">
+            <label for="pngSize">PNG size</label>
+            <select id="pngSize" class="select">
+              <option value="256">256 × 256</option>
+              <option value="512" selected>512 × 512</option>
+              <option value="1024">1024 × 1024</option>
+              <option value="2048">2048 × 2048</option>
+            </select>
+          </div>
+        </div>
+
+        <h2 class="section-title">Logo (optional)</h2>
+        <div class="logo-row">
+          <button type="button" id="logoChooseBtn" class="btn btn-sm">Choose logo</button>
+          <button type="button" id="logoRemoveBtn" class="btn btn-sm hidden">Remove logo</button>
+          <input id="logoInput" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp">
+          <div id="logoThumb" class="logo-thumb hidden"><img id="logoPreviewImg" alt="Selected logo preview"></div>
+        </div>
+        <p id="logoHint" class="field-hint">PNG, JPG or WebP up to 1 MB. A logo forces error correction level H and keeps the logo below 20% of the QR area with a white border; always test scanning before publishing.</p>
+        <div class="btn-row mt-10">
+          <button id="resetBtn" type="button" class="btn btn-sm">Reset</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="tool-main">
+      <div class="panel">
+        <h2 class="section-title">Preview</h2>
+        <div class="preview-box">
+          <p id="qrPlaceholder">Enter text or a URL to generate a QR code.</p>
+          <canvas id="qrCanvas" class="hidden" width="512" height="512" aria-label="QR code preview"></canvas>
+        </div>
+        <div id="qrError" class="alert alert-error hidden mt-10" role="alert"></div>
+        <div id="qrWarning" class="alert alert-warn hidden mt-10" role="note"></div>
+        <div class="status-row mt-10" aria-live="polite">
+          <span id="statusText">Enter content to begin.</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="section-title">Download</h2>
+        <dl class="stat-grid qr-stats">
+          <div class="stat"><dt>QR version</dt><dd id="statVersion">—</dd></div>
+          <div class="stat"><dt>Modules</dt><dd id="statModules">—</dd></div>
+          <div class="stat"><dt>Content bytes</dt><dd id="statBytes">—</dd></div>
+          <div class="stat"><dt>Error correction</dt><dd id="statEc">—</dd></div>
+        </dl>
+        <div class="toolbar">
+          <button id="downloadPngBtn" type="button" class="btn btn-primary" disabled>Download PNG</button>
+          <button id="downloadSvgBtn" type="button" class="btn" disabled>Download SVG</button>
+        </div>
+        <p class="field-hint mt-8">PNG is exported at the size selected on the left. The SVG is pure vector (no embedded image unless you add a logo) and scales cleanly for print.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="tool-content" aria-label="About this tool">
+    <article class="prose">
+      <h2>How to create a QR code</h2>
+      <ol>
+        <li>Type or paste a URL, plain text, contact details or any short message into the content box. The preview updates as you type.</li>
+        <li>Adjust the error correction level, foreground and background colors, quiet-zone margin, and PNG export size.</li>
+        <li>Optionally add a small logo. Error correction is automatically set to H and the logo is kept below 20% of the QR area with a white border.</li>
+        <li>Download the QR code as a PNG at 256–2048 px or as a vector SVG.</li>
+      </ol>
+
+      <h2>Tips for reliable QR codes</h2>
+      <p>Keep dark foreground modules on a light background. Inverted colors (light modules on a dark background) and low-contrast palettes often fail to scan, so the tool warns you when contrast is low. Keep a quiet-zone margin of at least 4 modules around the code — scanners need that empty border to find the code quickly. Never crop the QR code and avoid placing it over busy backgrounds.</p>
+      <p>Higher error correction allows a QR code to remain readable when partly damaged or covered; the cost is a denser code that holds less data. Level M is a good default for screens and print. Level H is required when a logo covers the center, and also helps on curved or rough surfaces.</p>
+
+      <h2>Privacy and limits</h2>
+      <ul>
+        <li>QR codes are generated locally in your browser with no redirect tracking, no account and no expiry.</li>
+        <li>Because content is encoded directly, the amount of text that fits depends on the error correction level and character type (up to roughly 2,900 bytes at level L). If content is too long, the tool tells you and suggests shortening it or lowering the error correction level.</li>
+        <li>Without a logo, the downloaded SVG contains only vector paths — no raster image. With a logo, the logo is embedded as an image while the QR code pattern stays vector.</li>
+        <li>Chinese characters and other Unicode text are encoded as UTF-8. Test such codes with your target scanner, as older scanners may not support UTF-8 QR codes.</li>
+      </ul>
+    </article>
+
+    <div>
+      <article class="prose faq">
+        <h2>Frequently asked questions</h2>
+        <details open>
+          <summary>Will my QR code expire?</summary>
+          <p>No. Your content is encoded directly inside the QR code, so there is no short link or redirect that can stop working. The code works as long as the content or destination remains valid.</p>
+        </details>
+        <details>
+          <summary>Can I print the SVG at large sizes?</summary>
+          <p>Yes. Without a logo, the SVG is made of a single path and a background rectangle, so it stays sharp at any size. With a logo, the QR pattern is still vector and only the logo is embedded as an image.</p>
+        </details>
+        <details>
+          <summary>Why doesn't my inverted or low-contrast QR code scan?</summary>
+          <p>Most scanners expect dark modules on a light background and enough contrast. The page displays a warning when colors are inverted or too similar; switch back to a dark foreground and light background for best compatibility.</p>
+        </details>
+        <details>
+          <summary>Does adding a logo break scanning?</summary>
+          <p>It can if the logo is too large or the error correction level is too low. This tool forces level H and limits the logo size, but you should always test the final code with multiple phones before printing or publishing.</p>
+        </details>
+        <details>
+          <summary>Is my content sent to a server?</summary>
+          <p>No. QR code generation is completely local and offline-capable after the page loads.</p>
+        </details>
+      </article>
+
+      <section class="related-tools" aria-label="Related tools">
+        <h2>Related tools</h2>
+        <div class="related-grid">
+          <a href="/tools/text-codec/"><strong>Text Codec</strong>Prepare or decode text before encoding it.</a>
+          <a href="/tools/image-compressor/"><strong>Image Compressor</strong>Compress a logo before embedding it.</a>
+          <a href="/tools/file-base64/"><strong>File ↔ Base64</strong>Encode files for embedding in web pages.</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="/assets/js/site.js?v=1"></script>
+<script type="module" src="./tool.js?v=1"></script>
+</body>
+</html>
