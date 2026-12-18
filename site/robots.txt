@@ -3,4 +3,4 @@ Allow: /
 Disallow: /poc/
 Disallow: /docs/
 
-Sitemap: https://tinyturn.pages.dev/sitemap.xml
+Sitemap: https://tinyturn.wwlbz.workers.dev/sitemap.xml

@@ -54,20 +54,21 @@ node test_quality.mjs # SEO 元素唯一性、≥300 词正文、JSON-LD 合法�
 
 截图输出在 `poc/results/screens/`。
 
-## 部署到 Cloudflare Pages
+## 部署到 Cloudflare（已上线）
 
-1. 推送仓库到 GitHub。
-2. Cloudflare Pages 关联仓库：Framework 选 None，Build command 留空，**Output directory 填 `site`**（这样只会部署 `site/`，`docs/` 与 `poc/` 不会上传）。
+**当前部署地址：https://tinyturn.wwlbz.workers.dev**（Cloudflare 关联 GitHub 仓库，输出目录 `site`）。
+
+1. 推送仓库到 GitHub（已关联 `https://github.com/WileyWong/TinyTurn.git`）。
+2. Cloudflare 关联仓库：Build command 留空，**输出目录填 `site`**（这样只会部署 `site/`，`docs/` 与 `poc/` 不会上传）。
 3. 部署后验证（上线前必做）：
    - `/tools/xxx/` 返回 200；`_headers` 生效；`.wasm` MIME 为 `application/wasm`；
-   - 确认响应头**没有**全局 `X-Robots-Tag: noindex`（D7 v1.2：pages.dev 允许索引）；`/poc/`、`/docs/` 仍为 noindex；
+   - 确认响应头**没有**全局 `X-Robots-Tag: noindex`；若后续换自定义域名，同步更新 `site/robots.txt`、`site/sitemap.xml` 与各页绝对 `canonical`；
    - CSP 下 10 个工具均可正常运行（本地测试已用同款 CSP 通过）；
    - 用真实 iPhone / Android 手机走一遍验收（见下）。
-4. 把占位域名替换为实际的 Pages 地址（或未来正式域名）：`site/robots.txt`、`site/sitemap.xml` 中的 `https://tinyturn.pages.dev`，以及各页 `<link rel="canonical" href="/...">`（Google 推荐绝对地址）。
-5. Google 收录：
+4. Google 收录：
    - 在 Google Search Console 选择 HTML 文件验证（把 `googleXXXXXXXX.html` 放到 `site/` 根目录）或 meta 标签验证（把 Google 给出的 `<meta name="google-site-verification" ...>` 发给我加到 `site/index.html`）；
-   - 部署后在 GSC 提交 `https://<你的pages项目>.pages.dev/sitemap.xml` 并对首页发起「请求编入索引」；
-   - 内部路径 `/poc/`、`/docs/` 已通过 robots.txt 与 `_headers` 禁止索引。
+   - 部署后在 GSC 提交 `https://tinyturn.wwlbz.workers.dev/sitemap.xml` 并对首页发起「请求编入索引」；
+   - `robots.txt` 已指向 `https://tinyturn.wwlbz.workers.dev/sitemap.xml`，各页面 canonical 已改为绝对地址。
 
 ### 上线前需要你填写的配置
 
