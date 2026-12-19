@@ -79,7 +79,7 @@ export const SOURCE_URL = '';      // 公开源码仓库地址（GPLv2 合规要
 export const CONTACT_EMAIL = '';   // 公开联系邮箱（contact.html 使用；不填也可继续提供仓库 Issue 链接）
 ```
 
-其余可选：Cloudflare Web Analytics 需要控制台 token，当前未注入脚本；接入时按 `site/_headers` 中 CSP 注释追加脚本/上报域名，并更新 `site/privacy.html` 措辞。
+其余可选：Cloudflare Web Analytics 已接入（token 写入各页面埋点脚本，`site/_headers` CSP 已放行 `static.cloudflareinsights.com` 与 `cloudflareinsights.com`）。
 
 ### 资源更新与缓存约定（D4）
 
